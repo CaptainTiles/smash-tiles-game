@@ -42585,7 +42585,7 @@ body:has(#rank-prize.open) button.up, body:has(#rank-prize.open) button.down{ di
       x = cvr.right + Math.min(16, Math.max(2, (gapR - FW * s) / 2));
       y = cr ? cr.top + 6 : r.top + 130 * sc;           // top-right corner of the game box, just outside it
     }
-    y += 28 * s;                                         // the SALE tag sits above the roof: keep the whole shop icon clear below the info bar (HUD)
+    y += 10 * s;                                         // the SALE tag sits above the roof: keep the whole shop icon clear below the info bar (HUD)
     try{ var hud=document.getElementById('hbHud')||document.querySelector('#stage .hud, #hud'); }catch(e){}
     y = Math.max(14, Math.min(y, vh - FH * s - 6));
     /* the shop icon starts in the top-left corner of the game box; if a tile is there (or anywhere under the icon) in this level, it moves to the nearest free spot so it never covers a tile */
