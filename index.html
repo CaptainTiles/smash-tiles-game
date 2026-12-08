@@ -42437,20 +42437,27 @@ body:has(#rank-prize.open) button.up, body:has(#rank-prize.open) button.down{ di
     var ob = document.getElementById('shopBtn'); if(ob && ob.style.getPropertyValue('display') !== 'none') ob.style.setProperty('display','none','important');
     var show = !!(ctl && ctl.offsetWidth > 0 && sh && !document.body.classList.contains('fs-mode'));
     fab.classList.toggle('on', show);
-    if(!show) return;
+    if(!show){ var ad0 = document.getElementById('ad-ingame-wrap'); if(ad0 && ad0.getAttribute('data-sfm')){ ad0.removeAttribute('data-sfm'); ad0.style.removeProperty('margin-top'); } return; }
     var r = sh.getBoundingClientRect();
     var sc = Math.max(1, Math.min(1.5, r.width / 411));
     var vw = document.documentElement.clientWidth || window.innerWidth;
     var cv = document.querySelector('#shell canvas'), cr = (cv && cv.offsetWidth) ? cv.getBoundingClientRect() : null;
     var ad = document.getElementById('ad-ingame-wrap'), ar = (ad && ad.offsetWidth) ? ad.getBoundingClientRect() : null;
-    var FW = 38, FH = 50, refR, y;
-    refR = cr ? cr.right : r.right;
-    if(vw - refR < FW + 4 && ar) refR = ar.right;
-    var gap = vw - refR, s = Math.min(sc, Math.max(0.6, (gap - 1) / FW)), x;
-    if(gap >= FW * s) x = refR + (gap - FW * s) / 2; else x = vw - FW * s - 2;
-    if(ar) y = (refR === ar.right && gap >= FW * s * 0.9) ? ar.top + (ar.height - FH * s) / 2 : ar.top - FH * s - 4;   // beside the game box, just ABOVE the advert box
-    else if(cr) y = cr.bottom + 6;
-    else y = r.top + 130 * sc;
+    var FW = 38, FH = 50, x, y, s, cvr = cr || r, vh = document.documentElement.clientHeight || window.innerHeight, gapR = vw - cvr.right;
+    var m0 = ad ? parseFloat(ad.getAttribute('data-sfm') || '0') : 0;
+    if(ad && m0){ ad.removeAttribute('data-sfm'); ad.style.removeProperty('margin-top'); }
+    if(gapR < FW * 1.5){
+      /* phones: no room beside the game box, so the shop icon sits on the right edge of the game box, up in the middle-top part of the screen */
+      s = Math.max(.72, Math.min(.9, sc * .78));
+      x = cvr.left + 3;                                   // top-left corner of the game box (the top-right corner holds the full-screen button)
+      y = cr ? cr.top + 11 * s : r.top + 130 * sc;
+    } else {
+      /* tablets / computers / landscape: right beside the game box, bigger, up at the same height */
+      s = Math.max(.78, Math.min(1, sc * .82, (gapR - 12) / FW));
+      x = cvr.right + Math.min(16, Math.max(2, (gapR - FW * s) / 2));
+      y = cr ? cr.top + 6 : r.top + 130 * sc;           // top-right corner of the game box, just outside it
+    }
+    y = Math.max(14, Math.min(y, vh - FH * s - 6));
     fab.classList.remove('sm');
     fab.style.setProperty('position','fixed','important'); fab.style.setProperty('left', Math.round(x) + 'px','important'); fab.style.setProperty('top', Math.round(y) + 'px','important');
     fab.style.setProperty('transform-origin','0 0','important'); fab.style.setProperty('transform', Math.abs(s - 1) > 0.02 ? 'scale(' + s.toFixed(2) + ')' : 'none','important');
