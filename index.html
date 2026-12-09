@@ -44316,7 +44316,11 @@ html body #pauseTop.resume span::before{left:50%;top:50%;bottom:auto;width:0;hei
   /* ONE SLIM INFO LINE: only Level, Time, Lives and Score show above the game box (the other numbers are hidden, not removed) */
   function S_(e, css){ if(!e) return; if(e.getAttribute('data-slim') === css) return; e.setAttribute('data-slim', css); css.split(';').forEach(function(d){ var i = d.indexOf(':'); if(i > 0) e.style.setProperty(d.slice(0,i).trim(), d.slice(i+1).trim(), 'important'); }); }
   function slim(){
-    var hud = $g('hud'); if(!hud || !document.body.classList.contains('in-level')) return;
+    var hud = $g('hud'); if(!hud) return;
+    if(!document.body.classList.contains('in-level')){                  // the game info box belongs to the game page only: never on the main page or any other page
+      if(hud.style.getPropertyValue('display') !== 'none' || hud.style.getPropertyPriority('display') !== 'important'){ hud.style.setProperty('display','none','important'); hud.removeAttribute('data-slim'); }
+      return;
+    }
     var lsel = $g('level-selector');                                  // the game info box does not belong on the Random Level Selector page
     if(lsel && !lsel.classList.contains('hide') && lsel.offsetWidth > 0){ hud.style.setProperty('display','none','important'); hud.removeAttribute('data-slim'); return; }
     S_(hud, 'display:flex;flex-wrap:nowrap;flex-direction:row;align-items:center;justify-content:space-around;gap:4px;padding:8px 10px;height:auto;min-height:0;grid-template-columns:none;position:relative');
