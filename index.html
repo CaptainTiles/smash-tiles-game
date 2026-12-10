@@ -18673,12 +18673,16 @@ function toonCT(g, cx, fy, ch, o){
   g.restore();
   /* ---------- arms ---------- */
   const SL = [-27, -72], SR = [27, -72];
-  const armsPose = { stand: [[-34, -56], [-26, -45], [34, -56], [26, -45]], cheer: [[-40, -72], [-35, -95], [40, -72], [35, -95]], fly: [[-35, -58], [-23, -50], [31, -97], [33, -127]], walk: null, carry: [[-31, -60], [4, -57], [28, -58], [-8, -62]] }[pose];
+  const armsPose = { stand: [[-34, -56], [-26, -45], [34, -56], [26, -45]], cheer: [[-40, -72], [-35, -95], [40, -72], [35, -95]], fly: [[-35, -58], [-23, -50], [31, -97], [33, -127]], walk: null, carry: [[-31, -60], [-13, -47], [28, -58], [20, -45]] }[pose];
   let A = armsPose;
   if(walk){ const s = Math.sin(t * 9); A = [[-34 - s * 2, -56], [-27 + s * 8, -46 - Math.abs(s) * 3], [34 + s * 2, -56], [27 - s * 8, -46 - Math.abs(s) * 3]]; }
+  if(carry && o.mid){ toonArm(g, SL, A[0], A[1], { side: -1, fistDown: true }); toonArm(g, SR, A[2], A[3], { side: 1, fistDown: true }); o.mid(g);
+    [A[1], A[3]].forEach(F => { g.beginPath(); g.arc(F[0], F[1], 6.3, 0, 7); g.fillStyle = toonSkin(g, F[0] - 8, F[1] - 8, F[0] + 8, F[1] + 8); g.fill(); g.lineWidth = 2; g.strokeStyle = TOON_OUT; g.stroke(); }); }   // carrying: the Princess lies in FRONT of his arms so her face, arms and dress are all seen, and his two equal fists hold her from underneath   // carrying: BOTH hands are drawn in front of the Princess, so they are the same size
+  else {
   toonArm(g, SL, A[0], A[1], { side: -1, fistDown: !cheer });
   if(o.mid) o.mid(g);
   toonArm(g, SR, A[2], A[3], { side: 1, fistDown: !cheer && !fly });
+  }
   g.restore();
 }
 function toonCTLetters(g, size){                                       // big gold-cream "CT" with an outline, for the cape
@@ -18696,6 +18700,7 @@ function toonPrincess(g, cx, fy, ch, o){                              // the Pri
   g.fillStyle = hair; g.beginPath(); g.moveTo(-14, -84); g.bezierCurveTo(-30, -70, -26, -34, -17, -22 + Math.sin(t * 3) * 1.5); g.quadraticCurveTo(0, -16, 17, -22 + Math.sin(t * 3 + 1) * 1.5); g.bezierCurveTo(26, -34, 30, -70, 14, -84); g.closePath(); g.fill(); g.lineWidth = 1.7; g.strokeStyle = O; g.stroke();   // long hair
   const gown = g.createLinearGradient(-26, -60, 26, 0); gown.addColorStop(0, '#ff9fd0'); gown.addColorStop(.55, '#ff5fa8'); gown.addColorStop(1, '#d93a85');
   g.fillStyle = gown; g.beginPath(); g.moveTo(-8, -56); g.lineTo(8, -56); g.bezierCurveTo(14, -40, 30, -18, 32, 0); g.quadraticCurveTo(0, 8, -32, 0); g.bezierCurveTo(-30, -18, -14, -40, -8, -56); g.closePath(); g.fill(); g.stroke();   // ball gown
+  if(o.carried && !o.help){ for(const s of [-1, 1]){ g.fillStyle = '#fbd5b5'; g.beginPath(); g.roundRect(s * 11 - 3.2, 1, 6.4, 9, 3); g.fill(); g.lineWidth = 1.6; g.strokeStyle = O; g.stroke(); g.fillStyle = '#ff4f9a'; g.beginPath(); g.ellipse(s * 11 + s * 1.5, 11.5, 6, 3.4, 0, 0, 7); g.fill(); g.stroke(); } }   // legs and shoes peeking out under the dress while she is carried
   g.fillStyle = '#fff'; g.beginPath(); g.moveTo(-32, 0); g.quadraticCurveTo(0, 8, 32, 0); g.lineTo(31, -4); g.quadraticCurveTo(0, 4, -31, -4); g.closePath(); g.fill(); g.stroke();
   g.strokeStyle = 'rgba(255,255,255,.4)'; g.lineWidth = 1.3; g.beginPath(); g.moveTo(-6, -48); g.quadraticCurveTo(-14, -24, -22, -4); g.moveTo(6, -48); g.quadraticCurveTo(14, -24, 22, -4); g.moveTo(0, -46); g.lineTo(0, -4); g.stroke();
   g.fillStyle = '#ffc6e2'; g.beginPath(); g.moveTo(-8, -56); g.lineTo(8, -56); g.lineTo(10, -42); g.quadraticCurveTo(0, -38, -10, -42); g.closePath(); g.fill(); g.strokeStyle = O; g.lineWidth = 2; g.stroke();   // bodice
@@ -18703,7 +18708,8 @@ function toonPrincess(g, cx, fy, ch, o){                              // the Pri
   g.strokeStyle = O; g.lineWidth = 2;                                                                     // arms
   const arm = (sx, ex, ey) => { toonLimb(g, sx * 8, -54, ex, ey, 8, 6.4, sk, 2); g.fillStyle = '#fff'; g.beginPath(); g.arc(ex, ey, 4.2, 0, 7); g.fill(); g.stroke(); g.fillStyle = '#ff7ab8'; g.beginPath(); g.arc(sx * 9.5, -55, 6, 0, 7); g.fill(); g.stroke(); };
   if(o.carried && o.help){ const hw = t * 9; arm(-1, -24 + Math.sin(hw) * 8, -112 + Math.cos(hw) * 7); arm(1, 26 + Math.sin(hw + 2.4) * 8, -114 + Math.cos(hw + 2.4) * 7); }      // the intro: she waves both arms, begging for help
-  else if(o.carried){ arm(-1, -6, -74); arm(1, 18, -64); } else { const w = Math.sin(t * 6) * 5; if(o.wave){ arm(-1, -20, -62 + w * .5); arm(1, 22, -78 - w); } else { arm(-1, -16, -66); arm(1, 16, -66); } }
+  else if(o.carried){ arm(-1, -6, -74); arm(1, 18, -64); } else { const w = Math.sin(t * 6) * 5; if(o.wave){ arm(-1, -27, -90 + w * .5); arm(1, 28, -92 - w); }   // both arms raised high and waving, so both are plainly visible
+           else { arm(-1, -16, -66); arm(1, 16, -66); } }
   g.fillStyle = sk; g.beginPath(); g.ellipse(0, -73, 12.6, 12, 0, 0, 7); g.fill(); g.lineWidth = 1.7; g.strokeStyle = O; g.stroke();     // big round cartoon head
   g.fillStyle = hair; g.beginPath(); g.moveTo(-13, -72); g.bezierCurveTo(-14, -88, 14, -88, 13, -72); g.bezierCurveTo(8, -78, 2, -80, -3, -77); g.bezierCurveTo(-8, -78, -11, -75, -13, -72); g.closePath(); g.fill(); g.stroke();          // fringe
   for(const s of [-1, 1]){ g.fillStyle = '#fff'; g.beginPath(); g.ellipse(s * 5, -72, 3.3, 4, 0, 0, 7); g.fill(); g.lineWidth = 1.4; g.stroke(); g.fillStyle = '#3ea0ff'; g.beginPath(); g.ellipse(s * 5, -71.6, 2.1, 2.9, 0, 0, 7); g.fill(); g.fillStyle = '#10243f'; g.beginPath(); g.arc(s * 5, -71.6, 1.2, 0, 7); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.arc(s * 5 + .8, -73.2, .9, 0, 7); g.fill();
@@ -31143,8 +31149,9 @@ html body #fun-gameover #fgo-revive-count .rc-colon{
     var words = text.trim().split(/\s+/).length;
     return Math.round((words / 1.5) * 1000) + 1400;   // the calm pace is slower, so the box is given more time
   }
-  function say(text, isBoard, noLead){
+  function say(text, isBoard, noLead, force){
     if(!text || soundOff()) return;
+    var rawText = String(text).trim();
     /* the line is translated FIRST, exactly as written (with its commas and full stops), so it is found in the language tables;
        it used to be tidied up before the translation, so the words were not found and the voice read English or stayed silent */
     try { if(window.__gameLang && window.__gameLang !== 'en' && window.__tr) text = window.__tr(String(text)); } catch(e){}
@@ -31152,11 +31159,11 @@ html body #fun-gameover #fgo-revive-count .rc-colon{
     if(!clean) return;
     if(!/[!?]$/.test(clean)) clean = clean.replace(/[.,;:]*$/, '') + '!';   // always said with excitement
     var now = Date.now();
-    if(clean === lastText && now - lastAt < 15000) return;   // the same line is spoken only once (it can also appear in the Level Complete box)
+    if(!force && clean === lastText && (now - lastAt < 2500 || (now - lastAt < 15000 && window.__affHeardRaw === rawText && now - (window.__affHeardAt || 0) < 15000))) return;   // the same line is spoken only once -- but only when it was really heard; a line that never started is allowed to try again
     lastText = clean; lastAt = now;
     try {
       var wantMale = levelWantsMale();                  // decided by the level and the mode (see above)
-      var v = (wantMale ? chosenMale : chosenFemale) || pickVoice(wantMale);
+      var v = window.__affFallback ? null : ((wantMale ? chosenMale : chosenFemale) || pickVoice(wantMale));
       /* Expressive, encouraging delivery. The browser can't feel emotion, so we
          shape it: the line is split into its natural phrases ("Good job," /
          "Champ!") and each is spoken with its own lift in pitch and a lively
@@ -31225,7 +31232,7 @@ html body #fun-gameover #fgo-revive-count .rc-colon{
          engine never actually started it. */
       var myTok = ++sayTok, started = false;
       var t0 = 0, mvoice = v, mu = u;
-      utts.forEach(function(x){ x.onstart = function(){ started = true; if(x === mu) t0 = Date.now(); }; });
+      utts.forEach(function(x){ x.onstart = function(){ started = true; window.__affHeardRaw = rawText; window.__affHeardAt = Date.now(); if(x === mu) t0 = Date.now(); }; });
       var prevEnd = u.onend;
       var measure = function(){
         try {
@@ -31255,7 +31262,7 @@ html body #fun-gameover #fgo-revive-count .rc-colon{
             var c = new SpeechSynthesisUtterance(x.text);
             if(x.voice) c.voice = x.voice;
             c.lang = x.lang; c.pitch = x.pitch; c.rate = x.rate; c.volume = x.volume;
-            c.onstart = function(){ started = true; };
+            c.onstart = function(){ started = true; window.__affHeardRaw = rawText; window.__affHeardAt = Date.now(); };
             return c;
           });
           again[again.length - 1].onend = u.onend; again[again.length - 1].onerror = u.onerror;
@@ -31265,7 +31272,41 @@ html body #fun-gameover #fgo-revive-count .rc-colon{
       primed = false;
     } catch(e){}
   }
-  window.__sayAffirm = function(t){ say(t, false, false); };      // the Fun Play Victory page speaks its praise line through this
+  window.__sayAffirm = function(t){ say(t, false, false); };
+  /* THE VOICE GUARDIAN. Every affirmation box (on the board, the Level Complete box, the Ball Dropped / Game Over box, the level selector and the
+     Victory page) must be spoken. If a box has been on the screen for a moment and its line has NOT really started speaking (the phone's or the
+     computer's speech engine was asleep, stuck, or dropped the line), the line is spoken again -- up to three times, the last time with the
+     device's own default voice -- until it is heard. Nothing is repeated once the line has been heard. */
+  (function(){
+    var G = window.__affG = {}, WAITS = [1300, 2800, 4500];
+    function vis(el){ try { if(!el || !el.getClientRects().length) return false; var cs = getComputedStyle(el); return cs.visibility !== 'hidden' && cs.display !== 'none'; } catch(e){ return false; } }
+    function current(id){
+      if(id === 'affirm'){ var a = document.getElementById('affirm'), t = document.getElementById('affirm-text'); return (a && a.classList.contains('show') && t) ? t.textContent.trim() : ''; }
+      var e = document.getElementById(id); return (e && vis(e)) ? e.textContent.trim() : '';
+    }
+    setInterval(function(){
+      try {
+        if(!unlocked || soundOff()) return;
+        var now = Date.now();
+        ['affirm', 'flc-affirm', 'fgo-affirm', 'sel-affirm', 'fv-affirm'].forEach(function(id){
+          var t = current(id);
+          if(!t){ delete G[id]; return; }
+          var st = G[id];
+          if(!st || st.txt !== t){ st = G[id] = { txt: t, at: now, tries: 0, heard: false }; }
+          if(st.heard) return;
+          if(window.__affHeardRaw === t && (window.__affHeardAt || 0) >= st.at - 25000){ st.heard = true; return; }
+          if(now - st.at > 11000) return;                                   // the box is about to go; too late to speak
+          if(st.tries < WAITS.length && now - st.at > WAITS[st.tries]){
+            st.tries++;
+            try { synth.cancel(); } catch(e){}
+            window.__affFallback = st.tries >= 2;
+            setTimeout(function(){ try { say(t, id === 'affirm', id === 'fgo-affirm' || !!window.__affNoLead, true); } catch(e){} window.__affFallback = false; }, 70);
+          }
+        });
+      } catch(e){}
+    }, 250);
+    try { if(synth.addEventListener) synth.addEventListener('voiceschanged', function(){ try { pickVoice(false); pickVoice(true); } catch(e){} }); } catch(e){}
+  })();      // the Fun Play Victory page speaks its praise line through this
   // Phones only allow speech after the player has touched the screen once, so
   // quietly unlock it on the first tap.
   var unlocked = false;
