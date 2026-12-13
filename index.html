@@ -23965,19 +23965,26 @@ function drawWheel(tier){
     ctx2.fillStyle = (i%2) ? '#ffffff' : '#3a2d63';
     const isSvg = (typeof p.ico === 'string' && p.ico.trim().startsWith('<svg'));
     let svgIm = null, iconW = 34;
-    if(isSvg){ svgIm = wheelSvgIcon(p.ico); if(svgIm && svgIm.complete && svgIm.naturalWidth){ iconW = Math.min(54, 26 * (svgIm.naturalWidth / svgIm.naturalHeight)); } else { svgIm = null; iconW = 0; } }
+    if(isSvg){ svgIm = wheelSvgIcon(p.ico); if(svgIm && svgIm.complete && svgIm.naturalWidth){ iconW = Math.min(40, 20 * (svgIm.naturalWidth / svgIm.naturalHeight)); } else { svgIm = null; iconW = 0; } }
     else if(p.type === 'coins'){ iconW = (coinCountFor(p.amount) <= 1) ? 30 : 44; }
-    const outerX = innerR - 24, hubR = R * 0.17, GAP = 12;
+    const outerX = innerR - 22, hubR = R * 0.16, GAP = isSvg ? 8 : 12;
     const maxLabelW = Math.max(40, (outerX - hubR) - GAP - iconW);
-    let fs = 26;
+    const fitLines = function(lines, start){ let f = start; ctx2.font = '600 ' + f + 'px sans-serif'; while(f > 11 && Math.max.apply(null, lines.map(function(t){ return ctx2.measureText(t).width; })) > maxLabelW){ f -= 1; ctx2.font = '600 ' + f + 'px sans-serif'; } return f; };
+    let lines = [p.label], fs = fitLines(lines, 26);
+    if(fs < 20 && p.label.indexOf(' ') > 0){      // a long name goes on TWO lines so it can stay big and easy to read
+      const sp = []; for(let q = 0; q < p.label.length; q++){ if(p.label[q] === ' ') sp.push(q); }
+      let best = sp[0]; sp.forEach(function(q){ if(Math.abs(q - p.label.length/2) < Math.abs(best - p.label.length/2)) best = q; });
+      const two = [p.label.slice(0, best), p.label.slice(best + 1)], fs2 = fitLines(two, 24);
+      if(fs2 > fs){ lines = two; fs = fs2; }
+    }
     ctx2.font = '600 ' + fs + 'px sans-serif';
-    while(fs > 11 && ctx2.measureText(p.label).width > maxLabelW){ fs -= 1; ctx2.font = '600 ' + fs + 'px sans-serif'; }
-    const labelW = ctx2.measureText(p.label).width;
+    const labelW = Math.max.apply(null, lines.map(function(t){ return ctx2.measureText(t).width; }));
     ctx2.textAlign = 'right'; ctx2.textBaseline = 'middle';
-    ctx2.fillText(p.label, outerX, 0);
+    if(lines.length === 1){ ctx2.fillText(lines[0], outerX, 0); }
+    else { ctx2.fillText(lines[0], outerX, -fs * 0.56); ctx2.fillText(lines[1], outerX, fs * 0.56); }
     const iconCX = outerX - labelW - GAP - iconW/2;
     if(isSvg){
-      if(svgIm){ const ih = 26; ctx2.drawImage(svgIm, iconCX - iconW/2, -ih/2, iconW, ih); }
+      if(svgIm){ const ih = 20; ctx2.drawImage(svgIm, iconCX - iconW/2, -ih/2, iconW, ih); }
     } else if(p.type === 'coins'){
       drawCoinCluster(ctx2, iconCX, 0, coinCountFor(p.amount));       // coin prizes always show COINS: 1, 2 or 3 of them, the more coins won the more coins pictured
     } else {
