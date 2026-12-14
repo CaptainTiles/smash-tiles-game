@@ -11256,7 +11256,7 @@ function checkHighScore(){
       S.highScoreNoticeShown = true;
       S.levelNewHigh = true;
       S.msg2 = `NEW HIGH SCORE! ${S.score}`;
-      S.msg2T = 320;      // stays 2 seconds longer than before (200 -> 320 frames at 60 per second)
+      S.msg2T = 110;      // short: about 1.8 seconds (was 320 frames)
     }
     return true;
   }
@@ -16578,8 +16578,8 @@ function showEndHighScorePhase(value, onDone){
     el.classList.remove('end-high-phase');
     endHighPhaseTimer = null;
     // The high-score text has cleared before the next completion UI may open.
-    setTimeout(()=>{ if(onDone) onDone(); }, 260);
-  }, 2250);      // the NEW HIGH SCORE pop-up after a level stays 2 full seconds (+ a quarter-second fade)
+    setTimeout(()=>{ if(onDone) onDone(); }, 60);
+  }, 1000);      // the NEW HIGH SCORE pop-up after a level stays 2 full seconds (+ a quarter-second fade)
 }
 function showLevelCompleteBanner(levelNum, onDone){
   let started = false;
@@ -16616,8 +16616,8 @@ function showLevelCompleteBanner(levelNum, onDone){
         lcbTimer1 = setTimeout(()=>{
           try { el.classList.remove('show'); } catch(e){}
           lcbTimer1 = null;
-          lcbTimer2 = setTimeout(()=>{ lcbTimer2 = null; fireOnce(); }, 1000);
-        }, 2000);
+          lcbTimer2 = setTimeout(()=>{ lcbTimer2 = null; fireOnce(); }, 80);
+        }, 900);      // short: the banner shows for under a second, then the next page opens at once
       };
       if(S.lastLevelNewHigh){
         const endHighValue = Math.max(highScore || 0, S.score || 0).toLocaleString();
@@ -16638,7 +16638,7 @@ function showLevelCompleteBanner(levelNum, onDone){
   // level with neither the banner nor the next screen showing.
   if(lcbFallbackTimer) clearTimeout(lcbFallbackTimer);
   // High-score phase (3s) + clear gap + completion phase (2s) + exit gap.
-  lcbFallbackTimer = setTimeout(fireOnce, S.lastLevelNewHigh ? 7000 : 3500);
+  lcbFallbackTimer = setTimeout(fireOnce, S.lastLevelNewHigh ? 3000 : 2000);
 }
 // Solid orange "Remove # Tiles" banner: shown big and centered at the start
 // of every level (both Fun Play and GPTP), visible for 2s, then fades away.
@@ -18315,7 +18315,7 @@ function step_(){
       // small canvas-drawn text (see showLevelCompleteBanner, called below) — Fun
       // Play keeps the original small text.
       if(mode !== MODES.gptp){
-        S.msg = `Level ${justCleared} complete!`; S.msgT = 240;
+        S.msg = `Level ${justCleared} complete!`; S.msgT = 100;
       }
       const finishedAllLevels = (justCleared >= mode.levels);
       const isGptp = (mode === MODES.gptp);
@@ -18400,7 +18400,7 @@ function step_(){
           if(window.console) console.warn('level-clear timeout error', err);
           proceed();    // proceed() has its own catch/fallback, guaranteeing forward progress
         }
-      }, chapterJustCompleted ? 3300 : (isGptp ? 1200 : 800));   // 3300ms lets the 3s Chapter Complete popup finish first; Fun Play: a short pause to see the last tile go, then the Victory page
+      }, chapterJustCompleted ? 3300 : (isGptp ? 300 : 300));   // 3300ms lets the 3s Chapter Complete popup finish first; Fun Play: a short pause to see the last tile go, then the Victory page
     } catch(err){
       // Never let a stray error strand the game in a frozen, unresponsive state —
       // fall back to a clean level load so play can continue.
