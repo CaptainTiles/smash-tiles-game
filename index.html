@@ -21297,6 +21297,7 @@ const _flairGradCache = {};
 let _lastFrame = 0;
 let _dtSmooth = 1;
 function loop(ts){
+  window.__frames = (window.__frames || 0) + 1;      // counts real drawn frames (the stuck-game check only counts frames that really ran)
   // frame-rate normalization: how many 60fps-frames of real time elapsed (capped)
   if(!_lastFrame) _lastFrame = ts || performance.now();
   const now = ts || performance.now();
@@ -21591,9 +21592,11 @@ function checkNoProgressStuckRecovery(){
     if(sig !== noProgressSignature){
       noProgressSignature = sig;
       noProgressSince = performance.now();
+      window.__npFrames0 = window.__frames || 0;
       return;
     }
-    if(performance.now() - noProgressSince > 6000){
+    /* a slow phone can stall the whole page for many seconds; that is NOT a stuck game. Only a game whose frames really ran (about 4 s worth) and still did not change is stuck. */
+    if(performance.now() - noProgressSince > 6000 && (window.__frames || 0) - (window.__npFrames0 || 0) >= 240){
       noProgressSignature = null; noProgressSince = 0;
       if(window.console) console.warn('no-progress watchdog: reloading current level to recover');
       loadLevel(S.level);          // full, clean reload of the current level
