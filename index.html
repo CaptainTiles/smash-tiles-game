@@ -25186,6 +25186,7 @@ const RESUME_KEY = 'smash_resume_v1';
 function saveResumeSnapshot(){
   try {
     if(!S.inSession || S.isPregame || (S.level|0) < 1 || S.boardBreak) return;
+    if(mode !== MODES.gptp) return;          // Fun Play never saves progress: only the Challenge (Get Paid) game can be continued
     if(document.querySelector('#gover.open, #fun-gameover.open')) return;
     localStorage.setItem(RESUME_KEY, JSON.stringify({ key:(mode === MODES.gptp ? 'gptp' : 'fun'), level:S.level|0, score:S.score|0, lives:S.lives|0, coins:S.coins|0, timeLeft:Math.round(S.timeLeft||0), at:Date.now() }));
   } catch(e){}
@@ -25195,6 +25196,7 @@ setInterval(() => { try { if(S.running && !S.paused) saveResumeSnapshot(); } cat
 window.addEventListener('pagehide', () => { try { saveResumeSnapshot(); } catch(e){} });
 function offerResume(){
   let snap = null; try { snap = JSON.parse(localStorage.getItem(RESUME_KEY) || 'null'); } catch(e){}
+  if(snap && snap.key !== 'gptp'){ clearResumeSnapshot(); return; }       // Fun Play always starts from the beginning: no "Welcome back" box, and any old Fun Play save is wiped
   if(!snap || !snap.level || (Date.now() - snap.at) > 3*24*3600*1000) return;
   if(document.body.classList.contains('in-level') || document.getElementById('resume-card')) return;
   if(snap.key === 'gptp' && !gptpAccount) return;
