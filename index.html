@@ -19243,7 +19243,7 @@ function endSnd(E, t){
 
 /* ===== STORY INTRO: the Tiles Monster carries the Princess up the tower (the same tower the ending clip rises past) and goes in ===== */
 let INTRO = { on: false };
-const INTRO_T_CLIMB = 2.5, INTRO_T_TOP = 6.0, INTRO_T_IN = 6.9, INTRO_END = 13.0;
+const INTRO_T_CLIMB = 2.5, INTRO_T_TOP = 6.0, INTRO_T_IN = 6.9, INTRO_END = 8.4;
 function introStart(done){
   window.__introSeen = true;
   INTRO = { on: true, t: 0, last: performance.now(), done: done, flash: 0, pops: false, canSkip: false, sfx: false };
@@ -19253,7 +19253,7 @@ function introStart(done){
 function introFinish(){
   if(!INTRO.on) return;
   try { csndStop(); } catch(e){}
-  try { if(window.__storyStop) window.__storyStop(); } catch(e){}
+  try { if(INTRO.skipped || !window.__storyTrim){ if(window.__storyStop) window.__storyStop(); } else window.__storyTrim(); } catch(e){}
   const cb = INTRO.done; INTRO = { on: false };
   try { window.__lockedMode = { key: (mode === MODES.gptp ? 'gptp' : 'fun'), until: performance.now() + 8000 }; } catch(e){}
   try { cb && cb(); } catch(e){ if(window.console) console.warn('intro done error', e); }
@@ -19274,9 +19274,9 @@ function introCaption(g, txt, cy, size, a, left){
 function introDraw(){
   const E = INTRO; if(!E.on) return;
   if(!S.inSession){ INTRO = { on: false }; return; }                          // the player went back to the menu: no intro, no game
-  const g = ctx, now = performance.now(); let dt = Math.min(.05, (now - E.last) / 1000); E.last = now; if(document.hidden || E.freeze) dt = 0;
-  { let adv = dt; E.gw = E.gw || 0;   /* the pictures wait for the voice: a scene never moves on while the line for the previous one is still being spoken */
-    if(window.__storyBusy && window.__storyBusy() && !E.skipped && E.gw < 30){ for(const gt of [7.3, 10.0]) if(E.t < gt && E.t + dt >= gt){ adv = Math.max(0, gt - .001 - E.t); E.gw += dt; } }
+  const g = ctx, now = performance.now(); let dt = Math.min(.14, (now - E.last) / 1000); E.last = now; if(document.hidden || E.freeze) dt = 0;   /* real-time clock: a slow phone no longer plays the clip in slow motion */
+  { let adv = dt * 1.25; E.gw = E.gw || 0;   /* the pictures wait for the voice: a scene never moves on while the line for the previous one is still being spoken */
+    if(window.__storyBusy && window.__storyBusy() && !E.skipped && E.gw < 30){ for(const gt of []) if(E.t < gt && E.t + dt >= gt){ adv = Math.max(0, gt - .001 - E.t); E.gw += dt; } }
     E.t += adv; } const t = E.t; E.canSkip = t > .4;
   for(let i = 0; i < 64; i++) g.restore();
   g.setTransform(dpr, 0, 0, dpr, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.shadowBlur = 0; g.filter = 'none'; g.textBaseline = 'alphabetic';
@@ -19338,9 +19338,9 @@ function introDraw(){
   /* words */
   if(t > .3 && t < 3.6) introCaption(g, 'The Tiles Monster kidnapped the Princess!', H * .12, W * .062, Math.min(1, (t - .3) / .4, (3.6 - t) / .4));
   if(t > 1.0 && t < 2.6){ const k = Math.min(1, (t - 1.0) / .35); bossEndBigText(g, 'HELP!', W * .5, H * .3, W * .15, Math.min(1, (2.6 - t) / .4), { rot: -.07, sc: bossEndBack(k) }); }
-  if(t > 7.3 && t < 9.9) introCaption(g, 'Only Captain Tiles can smash all the tiles and save the Princess!', H * .14, W * .056, Math.min(1, (t - 7.3) / .4, (9.9 - t) / .3), true);
+  if(t > 4.0 && t < 6.85) introCaption(g, 'Only Captain Tiles can smash all the tiles and save the Princess!', H * .14, W * .056, Math.min(1, (t - 4.0) / .4, (6.85 - t) / .3), true);
   if(t > .3 && t < 3.6) introCaption(g, 'Smash Tiles: a tile-smashing game!', H * .70, W * .06, Math.min(1, (t - .3) / .4, (3.6 - t) / .4));          // says what kind of game this is
-  if(t > 10.0 && t < 12.5) introCaption(g, "Your turn! Smash all the tiles to save her. Let's play!", H * .14, W * .056, Math.min(1, (t - 10.0) / .4, (12.5 - t) / .3), true);   // tells the player the game is about to start
+  if(t > 6.9 && t < 8.2) introCaption(g, "Your turn! Smash all the tiles to save her. Let's play!", H * .14, W * .056, Math.min(1, (t - 6.9) / .4, (8.2 - t) / .3), true);   // tells the player the game is about to start
   /* the TITLE of the beginning clip: tells players this is the story of the game (shown the whole time, in their language) */
   { const _tt = bossEndWord('The Story of Smash Tiles').toUpperCase(); g.save(); g.textAlign = 'center'; g.textBaseline = 'middle'; let _tf = Math.round(W * .072); g.font = '900 ' + _tf + 'px Arial, sans-serif'; while(g.measureText(_tt).width > W * .76 && _tf > 10){ _tf -= 2; g.font = '900 ' + _tf + 'px Arial, sans-serif'; }
     const _ta = Math.min(1, t / .35), _ty = H * .045; g.globalAlpha = _ta; g.shadowColor = 'rgba(255,170,0,.75)'; g.shadowBlur = 14; g.lineJoin = 'round'; g.lineWidth = Math.max(5, _tf * .3); g.strokeStyle = '#1e0340'; g.strokeText(_tt, W * .46, _ty); g.shadowBlur = 0; g.fillStyle = '#FFA800'; g.fillText(_tt, W * .46, _ty); g.restore(); }
@@ -19349,11 +19349,12 @@ function introDraw(){
     g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#ffffff'; { const b1 = (window.__storyShort && window.__storyShort('BANNER1')) || 'Smash Tiles Game'; let f1 = Math.round(W * .062); g.font = '900 ' + f1 + 'px Arial, sans-serif'; while(g.measureText(b1).width > W * .94 && f1 > 10){ f1 -= 2; g.font = '900 ' + f1 + 'px Arial, sans-serif'; } g.fillText(b1, W / 2, by0 + bh * .36); }
     g.fillStyle = '#fde68a'; { const b2 = (window.__storyShort && window.__storyShort('BANNER2')) || 'Play at smashtiles.com'; let f2 = Math.round(W * .046); g.font = '700 ' + f2 + 'px Arial, sans-serif'; while(g.measureText(b2).width > W * .94 && f2 > 10){ f2 -= 2; g.font = '700 ' + f2 + 'px Arial, sans-serif'; } g.fillText(b2, W / 2, by0 + bh * .72); } g.restore(); }
   if(E.canSkip){ g.save(); g.textAlign = 'center'; g.font = '700 ' + Math.round(W * .038) + 'px Arial, sans-serif'; g.fillStyle = 'rgba(255,255,255,' + (.55 + .3 * Math.sin(now / 350)).toFixed(2) + ')'; g.strokeStyle = 'rgba(0,0,0,.6)'; g.lineWidth = 4; const sk = bossEndWord('Tap to skip'); g.strokeText(sk, W / 2, H * .86); g.fillText(sk, W / 2, H * .86); g.restore(); }
-  const holdV = !!(window.__storyBusy && window.__storyBusy() && !E.skipped && t >= INTRO_END - .5 && ((E.holdT0 = E.holdT0 || now), (now - E.holdT0) < 2200));   /* waits for the voice to finish, but never longer than ~2 s: the game starts quickly after the clip */
+  const holdV = !!(window.__storyBusy && window.__storyBusy() && !E.skipped && t >= INTRO_END - .5 && ((E.holdT0 = E.holdT0 || now), (now - E.holdT0) < 250));   /* waits for the voice to finish, but never longer than ~2 s: the game starts quickly after the clip */
   if(t > INTRO_END - .5 && !holdV){ g.fillStyle = 'rgba(0,0,0,' + Math.min(1, (t - (INTRO_END - .5)) / .5).toFixed(2) + ')'; g.fillRect(0, 0, W, H); }
   if(holdV){ E.t = INTRO_END - .5; }   // the clip stays on its last picture (no fade, no game screen) until the voice has finished talking
   else if(t >= INTRO_END){ introFinish(); }
-  else if(E.holdT0 && !E.fastFade && t >= INTRO_END - .5){ E.fastFade = 1; E.t = INTRO_END - .15; }   // after a hold, a very short fade (0.15 s) and the game starts
+  else if(E.holdT0 && !E.fastFade && t >= INTRO_END - .5){ E.fastFade = 1; E.t = INTRO_END - .15; }
+  if(t > 7.2 && !E.jumped && window.__storyBusy){ if(window.__storyBusy()) E.sawV = 1; else if(E.sawV && t < INTRO_END - .2){ E.jumped = 1; E.t = INTRO_END - .15; } }   // the last spoken line is done: the game starts right away   // after a hold, a very short fade (0.15 s) and the game starts
 }
 cv.addEventListener('pointerdown', () => { try { if(INTRO.on && INTRO.canSkip){ INTRO.skipped = true; introFinish(); } } catch(e){} });
 document.addEventListener('keydown', ev => { try { if(INTRO.on && INTRO.canSkip && (ev.key === ' ' || ev.key === 'Enter' || ev.key === 'Escape')){ ev.preventDefault(); introFinish(); } } catch(e){} });
@@ -43251,6 +43252,7 @@ html body #advid-confirm-btns#advid-confirm-btns#advid-confirm-btns#advid-confir
     } catch(e){ return false; }
   };
   window.__storyBusy = function(){ return playing || queue.length > 0; };
+  window.__storyTrim = function(){ queue.length = 0; };      // drop the lines still waiting, but let the line being spoken right now finish by itself
   window.__storyStop = function(){ try { queue.length = 0; playing = false; clearTimeout(timer); clearTimeout(gapTimer); window.speechSynthesis && window.speechSynthesis.cancel(); } catch(e){} };
   window.__storyVoiceInfo = function(){ var c = curLang(), v = pick(c); return { lang:c, voice: v ? v.name : null, local: v ? !!v.localService : null }; };
 })();
