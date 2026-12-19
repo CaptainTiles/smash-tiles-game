@@ -17400,7 +17400,7 @@ function startGame(modeKey, startLevel){
   const lv = Math.max(1, Math.min(mode.levels, startLevel || 1));
   // Every game starts with a simple PREGAME level first, then the real target level.
   pendingLevel = lv;
-  if(lv <= 1 && !window.__introSeen){ introStart(startPregame); }       // the story intro: once per visit, before the first level of a new game
+  if(lv <= 1 && !window.__introSeen){ introStart(window.__introToMenu ? (() => { window.__introToMenu = false; window.__noSettle = true; try { returnToMenu(); } catch(e){ startPregame(); } }) : startPregame); }       // the story intro: once per visit, before the first level of a new game
   else startPregame();
   $('shopBtn').disabled = false;
   try{ refreshDetailsStar(); }catch(e){}
@@ -18866,10 +18866,10 @@ function bossEndFit(g, txt, maxW, size){ const f0 = g.font; while(size > 8){ g.f
 function bossEndEase(k){ k = Math.max(0, Math.min(1, k)); return k * k * (3 - 2 * k); }
 function bossEndBack(k){ k = Math.max(0, Math.min(1, k)); const c1 = 2.2, c3 = c1 + 1; return 1 + c3 * Math.pow(k - 1, 3) + c1 * Math.pow(k - 1, 2); }
 /* the game's own tile colours: glossy BLACK, WHITE, GREY and SILVER (charcoal too) -- every tile in the clips now uses these, so players see why they smash tiles */
-const END_TILE_COLS = ['#1d1d1d', '#f4f4f4', '#6e6e6e', '#bcbcbc', '#2b2b2b', '#f4f4f4', '#8a8a8a', '#1d1d1d'];
+const END_TILE_COLS = ['#1c1c1c', '#fbfbfb', '#666666', '#bdbdbd', '#1c1c1c', '#fbfbfb', '#666666', '#bdbdbd'];   // the game's real tiles: black, WHITE, grey, silver
 function gameTile(g, x, y, w, h, col, kind){                                  // draws one tile the way the game draws its tiles
   g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(x + 2, y + 3, w, h);
-  const k = g.createLinearGradient(x, y, x, y + h); k.addColorStop(0, toonShade(col, .38)); k.addColorStop(.5, col); k.addColorStop(1, toonShade(col, -.28));
+  const k = g.createLinearGradient(x, y, x, y + h); k.addColorStop(0, toonShade(col, .2)); k.addColorStop(.5, col); k.addColorStop(1, toonShade(col, -.12));
   g.fillStyle = k; g.fillRect(x, y, w, h);
   g.fillStyle = 'rgba(255,255,255,.35)'; g.fillRect(x, y, w, Math.max(1.5, h * .1));
   g.fillStyle = 'rgba(0,0,0,.28)'; g.fillRect(x, y + h - Math.max(1.5, h * .1), w, Math.max(1.5, h * .1));
@@ -18885,7 +18885,7 @@ function gameTileWall(g, x0, y0, w, h, tw, th, bottomUp){
   const rows = Math.ceil(h / th) + 1, H0 = H + th;                                           // only the rows on screen are drawn (keeps the clips smooth on phones)
   for(let r = 0; r < rows; r++){
     const y = bottomUp ? y0 + h - (r + 1) * th : y0 + r * th; if(y > H0 || y + th < -4) continue;
-    for(let x = x0 - (r % 2) * tw / 2; x < x0 + w; x += tw){ const ci = (((Math.round((x - x0) / tw) * 5 + r * 3 + 7) % END_TILE_COLS.length) + END_TILE_COLS.length) % END_TILE_COLS.length; const cc = Math.round((x - x0) / tw), sp = (cc * 7 + r * 5) % 13, kd = sp === 3 ? 'bolt' : (sp === 8 ? 'armor' : null); gameTile(g, x + 2, y + 2, tw - 4, th - 4, kd === 'bolt' ? '#5d5d5d' : END_TILE_COLS[ci], kd); }
+    for(let x = x0 - (r % 2) * tw / 2; x < x0 + w; x += tw){ const ci = ((Math.round((x - x0) / tw) + r + 1) % 4 + 4) % 4;   /* the game's repeating pattern of its four tile shades */ const cc = Math.round((x - x0) / tw), sp = (cc * 7 + r * 5) % 13, kd = sp === 3 ? 'bolt' : (sp === 8 ? 'armor' : null); gameTile(g, x + 2, y + 2, tw - 4, th - 4, kd === 'bolt' ? '#5d5d5d' : ['#1c1c1c', '#666666', '#fbfbfb', '#bdbdbd'][ci], kd); }
   }
 }
 function bossEndTiles(g, x, y, w, h, cols, rows, seed, now){                   // a cluster of cartoon tiles (x,y = top-left)
@@ -18907,10 +18907,10 @@ function bossEndBurst(E, x, y, w, h, cols, rows, seed, cxp, cyp){              /
 function bossEndHeart(g, x, y, s, col){ g.save(); g.translate(x, y); g.scale(s, s); g.beginPath(); g.moveTo(0, .35); g.bezierCurveTo(-1.2, -.5, -.55, -1.1, 0, -.55); g.bezierCurveTo(.55, -1.1, 1.2, -.5, 0, .35); g.fillStyle = col; g.fill(); g.lineWidth = .16; g.strokeStyle = '#7a1230'; g.stroke(); g.fillStyle = 'rgba(255,255,255,.6)'; g.beginPath(); g.ellipse(-.45, -.45, .2, .12, -.6, 0, 7); g.fill(); g.restore(); }
 function bossEndBigText(g, txt, x, y, size, a, o){
   o = o || {}; txt = bossEndWord(txt); g.save(); g.font = '900 ' + Math.round(size) + 'px Impact, Arial Black, Arial, sans-serif'; size = bossEndFit(g, txt, W * .9, size);
-  g.globalAlpha = a; g.translate(x, y); if(o.rot) g.rotate(o.rot); if(o.sc) g.scale(o.sc, o.sc);
+  g.globalAlpha = a; y = Math.max(y, size * 1.32 + H * .02); g.translate(x, y); if(o.rot) g.rotate(o.rot); if(o.sc) g.scale(o.sc, o.sc);
   g.textAlign = 'center'; g.font = '900 ' + Math.round(size) + 'px Impact, Arial Black, Arial, sans-serif'; g.lineJoin = 'round';
-  g.lineWidth = Math.max(5, size * .2); g.strokeStyle = '#3a0c00'; g.strokeText(txt, 0, size * .06);
-  g.lineWidth = Math.max(4, size * .13); g.strokeStyle = '#c42a00'; g.strokeText(txt, 0, 0);
+  g.lineWidth = Math.max(5, size * .2); g.strokeStyle = o.black ? '#000000' : '#3a0c00'; g.strokeText(txt, 0, size * .06);
+  g.lineWidth = Math.max(4, size * .13); g.strokeStyle = o.black ? '#000000' : '#c42a00'; g.strokeText(txt, 0, 0);
   const lg = g.createLinearGradient(0, -size * .8, 0, size * .1); lg.addColorStop(0, '#fffbd0'); lg.addColorStop(.5, '#ffe14a'); lg.addColorStop(1, '#ff9a1a'); g.fillStyle = lg; g.fillText(txt, 0, 0);
   g.restore();
 }
@@ -18985,11 +18985,11 @@ function bossDrawEnding(){
     }
     const towerBottomWY = bossEndWY(END_T3) - H * .137, tTop = gy - (towerBottomWY + H * 1.0) + cam, tBot = gy - towerBottomWY + cam;
     if(tBot > 0 && tTop < H){
-      const bh = H * .055, bw = W * .13; g.save(); g.beginPath(); g.rect(0, tTop, W, tBot - tTop); g.clip(); gameTileWall(g, 0, tTop, W, tBot - tTop, bw, bh, true); g.restore();
+      const bh = H * .055, bw = W * .21; g.save(); g.beginPath(); g.rect(0, tTop, W, tBot - tTop); g.clip(); gameTileWall(g, 0, tTop, W, tBot - tTop, bw, bh, true); g.restore();
 
 
       const ax = W * .5, aw = W * .5, ab = tBot - H * .03, at = ab - H * .50;                       // the arched opening of the princess's room
-      const gl = g.createRadialGradient(ax, at + aw * .6, 4, ax, at + aw * .6, W * .6); gl.addColorStop(0, 'rgba(255,230,150,.7)'); gl.addColorStop(1, 'rgba(255,230,150,0)'); g.fillStyle = gl; g.fillRect(0, at - W * .2, W, H * .9);
+      const gl = g.createRadialGradient(ax, at + aw * .6, 4, ax, at + aw * .6, W * .6); gl.addColorStop(0, 'rgba(255,230,150,.22)'); gl.addColorStop(1, 'rgba(255,230,150,0)'); g.fillStyle = gl; g.fillRect(0, at - W * .2, W, H * .9);
       const ag = g.createLinearGradient(0, at, 0, ab); ag.addColorStop(0, '#ffe9a8'); ag.addColorStop(1, '#ffb96b');
       g.beginPath(); g.moveTo(ax - aw / 2, ab); g.lineTo(ax - aw / 2, at + aw / 2); g.arc(ax, at + aw / 2, aw / 2, Math.PI, 0); g.lineTo(ax + aw / 2, ab); g.closePath(); g.fillStyle = ag; g.fill();
       g.lineJoin = 'round'; g.strokeStyle = '#e9e2f7'; g.lineWidth = 14; g.stroke(); g.strokeStyle = '#3d2a63'; g.lineWidth = 4; g.stroke();
@@ -19045,7 +19045,7 @@ function bossDrawEnding(){
     g.restore(); }
   for(let i = E.rings.length - 1; i >= 0; i--){ const r = E.rings[i]; r.t += dt; if(r.t > .55){ E.rings.splice(i, 1); continue; } if(r.t < 0) continue; const k = r.t / .55; g.strokeStyle = 'rgba(255,255,255,' + (1 - k).toFixed(2) + ')'; g.lineWidth = 10 * (1 - k) + 2; g.beginPath(); g.arc(r.x, r.y, W * (.1 + .55 * bossEndEase(k)), 0, 7); g.stroke();
     if(i === E.rings.length - 1 || true){ g.fillStyle = 'rgba(255,240,150,' + (.55 * (1 - k)).toFixed(2) + ')'; toonStar(g, r.x, r.y, W * (.1 + .4 * k), W * (.04 + .15 * k), 9, k); g.fill(); } }
-  for(let i = E.pops.length - 1; i >= 0; i--){ const p = E.pops[i]; p.t += dt; if(p.t > 1.0){ E.pops.splice(i, 1); continue; } bossEndBigText(g, p.w, p.x, p.y - p.t * H * .04, W * .15, Math.min(1, (1.0 - p.t) / .3), { rot: p.r, sc: bossEndBack(p.t / .25) }); }
+  for(let i = E.pops.length - 1; i >= 0; i--){ const p = E.pops[i]; p.t += dt; if(p.t > 1.0){ E.pops.splice(i, 1); continue; } bossEndBigText(g, p.w, p.x, p.y - p.t * H * .04, W * .115, Math.min(1, (1.0 - p.t) / .3), { rot: p.r, sc: bossEndBack(p.t / .25) }); }
   if(E.flash > 0){ g.fillStyle = 'rgba(255,255,255,' + Math.min(.85, E.flash / 8).toFixed(2) + ')'; g.fillRect(0, 0, W, H); E.flash -= dt * 60; }
   g.restore();
   /* ---------------- THE END ---------------- */
@@ -19055,9 +19055,9 @@ function bossDrawEnding(){
     const k = Math.max(0, Math.min(1, (t - (END_CARD - .6)) / 1.2)), ct = t - END_CARD;
     let bg = g.createRadialGradient(W * .5, H * .4, 10, W * .5, H * .5, H * .8); bg.addColorStop(0, '#5a2a9a'); bg.addColorStop(1, '#14062e'); g.globalAlpha = k; g.fillStyle = bg; g.fillRect(0, 0, W, H);
     for(let i = 0; i < 40; i++){ const tw = .5 + .5 * Math.sin(now / 300 + i); g.globalAlpha = k * tw; g.fillStyle = '#fff6b0'; toonStar(g, (i * 97) % W, (i * 53) % H, 4, 1.5, 4, 0); g.fill(); }
-    g.globalAlpha = k; bossEndBigText(g, 'Marvelous!', W * .5, H * .17, W * .16, 1, { rot: -.04, sc: bossEndBack(ct / .7 + .6) });
+    g.globalAlpha = k; bossEndBigText(g, 'Marvelous!', W * .5, H * .17, W * .12, 1, { black: true, rot: -.04, sc: bossEndBack(ct / .7 + .6) });
     g.textAlign = 'center'; g.fillStyle = '#fff'; { let tx_ = bossEndWord('Captain Tiles saved the Princess!'); if(window.__storyTalk && window.__storyTalk(tx_, (window.__storyShort && window.__storyShort('END')) || (bossEndWord('Marvelous!') + ' ' + tx_ + ' ' + bossEndWord('THE END')), muted)) tx_ = ''; g.font = '700 ' + Math.round(W * .05) + 'px Arial, sans-serif'; const sz_ = bossEndFit(g, tx_, W * .92, Math.round(W * .05)); g.font = '700 ' + sz_ + 'px Arial, sans-serif'; g.lineWidth = 4; g.strokeStyle = '#14062e'; g.lineJoin = 'round'; g.strokeText(tx_, W * .5, H * .25); g.fillText(tx_, W * .5, H * .25); }
-    g.globalAlpha = k; bossEndBigText(g, 'THE END', W * .5, H * .43, W * .19, 1, { rot: .03, sc: bossEndBack((ct - .5) / .7 + .6) });
+    g.globalAlpha = k; bossEndBigText(g, 'THE END', W * .5, H * .43, W * .15, 1, { black: true, rot: .03, sc: bossEndBack((ct - .5) / .7 + .6) });
     { const cc = H * .25, by = Math.sin(now / 420) * 5; toonCT(g, W * .5, H * .755 + by, cc, { hair: .6, pose: 'carry', t: now / 1000, smile: true, mid: (gg) => { gg.save(); gg.translate(2, -20); toonPrincess(gg, 0, 0, 84, { carried: true, t: now / 1000 }); gg.restore(); } }); }
     if(t > END_CARD + 1){ g.globalAlpha = k * (.55 + .45 * Math.sin(now / 350)); g.fillStyle = '#ffd23a'; { const tx2_ = bossEndWord('Tap to continue'); g.font = '700 ' + Math.round(W * .04) + 'px Arial, sans-serif'; const sz2_ = bossEndFit(g, tx2_, W * .92, Math.round(W * .04)); g.font = '700 ' + sz2_ + 'px Arial, sans-serif'; g.textAlign = 'center'; g.lineWidth = 4; g.strokeStyle = '#14062e'; g.strokeText(tx2_, W * .5, H * .93); g.fillText(tx2_, W * .5, H * .93); } }
     g.globalAlpha = 1; E.tapOk = t > END_CARD + 1;
@@ -19158,8 +19158,8 @@ function introSound(){
   // the door: a dark, unresolved chord and a deep boom
   csndBoom(t0 + 6.9, .85); [[220, 1], [261.6, 1], [311.1, 1], [370, 1], [440, 1]].forEach(a => csndTone(t0 + 6.9, a[0], 3.2, 'sawtooth', .13, 0, 2200));
   for(let tt = 7.6, k = 0; tt < 9.9; tt += 1.0, k++) csndTone(t0 + tt, 160, .35, 'sine', .6 - k * .08, 60);                                  // slow, uneasy pulses after the door shuts
-  // the Princess: "Help! Help!" three times while she waves her arms
-  [2.9, 3.6, 4.3, 5.0, 5.7, 6.4].forEach((s, i) => csndAt(s * 1000, () => { const rate = 1; if(!csndHelpClip(AC.currentTime + .03, rate, 1.3)) csndHelp(AC.currentTime + .03, .4); }));       // only the word "help", again and again
+  // the Princess: "Help!" two times while she waves her arms
+  [3.3, 5.0].forEach((s, i) => csndAt(s * 1000, () => { const rate = 1; const hs = (window.__helpSay && !muted) ? window.__helpSay(bossEndWord('HELP!')) : (window.__helpLangEn && !window.__helpLangEn() ? 'said' : 'en'); if(hs === 'said') return; if(hs === 'none'){ csndHelp(AC.currentTime + .03, .4); return; } if(!csndHelpClip(AC.currentTime + .03, rate, 1.3)) csndHelp(AC.currentTime + .03, .4); }));       // only the word "help", again and again
 }
 /* bricks and blocks smashing apart: a loud crack, a rain of crunchy stone chips, bright clinks of tile, and a low thud */
 function csndGrain(t, dur, f, q, vol, type){                                                               // one tiny, sharp noise hit (a chip of brick or stone)
@@ -19244,7 +19244,7 @@ function endSnd(E, t){
 
 /* ===== STORY INTRO: the Tiles Monster carries the Princess up the tower (the same tower the ending clip rises past) and goes in ===== */
 let INTRO = { on: false };
-const INTRO_T_CLIMB = 2.5, INTRO_T_TOP = 6.0, INTRO_T_IN = 6.9, INTRO_END = 8.4;
+const INTRO_T_CLIMB = 2.5, INTRO_T_TOP = 6.0, INTRO_T_IN = 6.9, INTRO_END = 8.75;
 function introStart(done){
   window.__introSeen = true;
   INTRO = { on: true, t: 0, last: performance.now(), done: done, flash: 0, pops: false, canSkip: false, sfx: false };
@@ -19259,6 +19259,27 @@ function introFinish(){
   try { window.__lockedMode = { key: (mode === MODES.gptp ? 'gptp' : 'fun'), until: performance.now() + 8000 }; } catch(e){}
   try { cb && cb(); } catch(e){ if(window.console) console.warn('intro done error', e); }
 }
+/* WHEN THE GAME OPENS: the story clip plays first, then the main page ("Choose a Mode") comes on at once. Once per visit; a mode picked afterwards goes straight to the warm-up level. */
+(function(){
+  const de = document.documentElement; let fired = false;
+  function run(){ if(window.__introSeen) return; window.__introToMenu = true; try { startGame('fun', 1); } catch(e){ window.__introToMenu = false; } }
+  /* a phone only lets the game speak (and play sound) after the player has touched the page, so on opening there is one big play button first: the touch lets the story be SPOKEN, in the player's language */
+  function go(){
+    if(window.__introSeen) return;
+    if(navigator.userActivation && !navigator.userActivation.hasBeenActive){
+      const gate = document.createElement('div'); gate.id = 'open-gate';
+      gate.style.cssText = 'position:fixed;left:0;top:0;right:0;bottom:0;z-index:2147483000;background:#2a54ab;display:flex;align-items:center;justify-content:center;cursor:pointer;-webkit-tap-highlight-color:transparent';
+      gate.innerHTML = '<div style="width:34vmin;height:34vmin;max-width:190px;max-height:190px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffd24a,#ff9d00);border:6px solid #1e0340;box-shadow:0 8px 0 #1e0340,0 0 40px rgba(255,200,60,.7);display:flex;align-items:center;justify-content:center"><div style="width:0;height:0;margin-left:9%;border-style:solid;border-width:6.5vmin 0 6.5vmin 11vmin;border-color:transparent transparent transparent #1e0340"></div></div>';
+      document.body.appendChild(gate);
+      let used = false; const start = () => { if(used) return; used = true; try { gate.remove(); } catch(e){} run(); };
+      gate.addEventListener('pointerdown', start); gate.addEventListener('click', start);
+      return;
+    }
+    run();
+  }
+  function check(){ if(fired) return; if(de.classList.contains('boot-uncover')){ fired = true; try { mo.disconnect(); } catch(e){} go(); } }
+  const mo = new MutationObserver(check); mo.observe(de, { attributes: true, attributeFilter: ['class'] }); check();
+})();
 function introCaption(g, txt, cy, size, a, left){
   const eng_ = txt; txt = bossEndWord(txt); if(window.__storyTalk && window.__storyTalk(txt, (window.__storyShort && window.__storyShort(eng_)) || txt, muted)) return;   /* spoken out loud (in the player's language) instead of written, when this device has a voice for it */ g.save(); g.globalAlpha = a; g.textAlign = left ? 'left' : 'center';
   let fs = Math.round(size), lines;
@@ -19302,14 +19323,14 @@ function introDraw(){
   g.fillStyle = bossEndMix('#fff6c0', '#ffd9a0', alt); g.beginPath(); g.arc(W * .84, H * .14 + cam * .2, W * .07, 0, 7); g.fill();
   /* the tower */
   const tTop = gyI - TH + cam, tBot = gyI + cam;
-  const bhh = H * .055, bw = W * .13; g.save(); g.beginPath(); g.rect(0, tTop, W, tBot - tTop); g.clip(); gameTileWall(g, 0, tTop, W, tBot - tTop, bw, bhh, true); g.restore();
+  const bhh = H * .055, bw = W * .21; g.save(); g.beginPath(); g.rect(0, tTop, W, tBot - tTop); g.clip(); gameTileWall(g, 0, tTop, W, tBot - tTop, bw, bhh, true); g.restore();
 
 
   g.fillStyle = '#2b2b2b'; for(let x = 0; x < W; x += W * .14){ g.fillRect(x, tTop - H * .03, W * .08, H * .03); }                 // battlements on top
   /* the arched room, glowing, with its pink curtains (the same room the ending clip enters) */
   const ax = W * .5, aw = W * .5, ab = gyI - archBot + cam, at = ab - archH, open = ease(Math.max(0, (t - INTRO_T_IN) / .8));
   if(ab > -H && at < H * 2){
-    const gl = g.createRadialGradient(ax, at + aw * .6, 4, ax, at + aw * .6, W * .7); gl.addColorStop(0, 'rgba(255,230,150,' + (.55 + .35 * open).toFixed(2) + ')'); gl.addColorStop(1, 'rgba(255,230,150,0)'); g.fillStyle = gl; g.fillRect(0, at - W * .3, W, H * .9);
+    const gl = g.createRadialGradient(ax, at + aw * .6, 4, ax, at + aw * .6, W * .7); gl.addColorStop(0, 'rgba(255,230,150,' + (.16 + .12 * open).toFixed(2) + ')'); gl.addColorStop(1, 'rgba(255,230,150,0)'); g.fillStyle = gl; g.fillRect(0, at - W * .3, W, H * .9);
     const ag = g.createLinearGradient(0, at, 0, ab); ag.addColorStop(0, '#ffe9a8'); ag.addColorStop(1, '#ffb96b');
     g.beginPath(); g.moveTo(ax - aw / 2, ab); g.lineTo(ax - aw / 2, at + aw / 2); g.arc(ax, at + aw / 2, aw / 2, Math.PI, 0); g.lineTo(ax + aw / 2, ab); g.closePath(); g.fillStyle = ag; g.fill();
     g.lineJoin = 'round'; g.strokeStyle = '#e9e2f7'; g.lineWidth = 14; g.stroke(); g.strokeStyle = '#3d2a63'; g.lineWidth = 4; g.stroke();
@@ -19350,7 +19371,7 @@ function introDraw(){
     g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#ffffff'; { const b1 = (window.__storyShort && window.__storyShort('BANNER1')) || 'Smash Tiles Game'; let f1 = Math.round(W * .062); g.font = '900 ' + f1 + 'px Arial, sans-serif'; while(g.measureText(b1).width > W * .94 && f1 > 10){ f1 -= 2; g.font = '900 ' + f1 + 'px Arial, sans-serif'; } g.fillText(b1, W / 2, by0 + bh * .36); }
     g.fillStyle = '#fde68a'; { const b2 = (window.__storyShort && window.__storyShort('BANNER2')) || 'Play at smashtiles.com'; let f2 = Math.round(W * .046); g.font = '700 ' + f2 + 'px Arial, sans-serif'; while(g.measureText(b2).width > W * .94 && f2 > 10){ f2 -= 2; g.font = '700 ' + f2 + 'px Arial, sans-serif'; } g.fillText(b2, W / 2, by0 + bh * .72); } g.restore(); }
   if(E.canSkip){ g.save(); g.textAlign = 'center'; g.font = '700 ' + Math.round(W * .038) + 'px Arial, sans-serif'; g.fillStyle = 'rgba(255,255,255,' + (.55 + .3 * Math.sin(now / 350)).toFixed(2) + ')'; g.strokeStyle = 'rgba(0,0,0,.6)'; g.lineWidth = 4; const sk = bossEndWord('Tap to skip'); g.strokeText(sk, W / 2, H * .86); g.fillText(sk, W / 2, H * .86); g.restore(); }
-  const holdV = !!(window.__storyBusy && window.__storyBusy() && !E.skipped && t >= INTRO_END - .5 && ((E.holdT0 = E.holdT0 || now), (now - E.holdT0) < 250));   /* waits for the voice to finish, but never longer than ~2 s: the game starts quickly after the clip */
+  const holdV = !!(window.__storyBusy && window.__storyBusy() && !E.skipped && t >= INTRO_END - .5 && ((E.holdT0 = E.holdT0 || now), (now - E.holdT0) < 5000));   /* waits for the voice to finish, but never longer than ~2 s: the game starts quickly after the clip */
   if(t > INTRO_END - .5 && !holdV){ g.fillStyle = 'rgba(0,0,0,' + Math.min(1, (t - (INTRO_END - .5)) / .5).toFixed(2) + ')'; g.fillRect(0, 0, W, H); }
   if(holdV){ E.t = INTRO_END - .5; }   // the clip stays on its last picture (no fade, no game screen) until the voice has finished talking
   else if(t >= INTRO_END){ introFinish(); }
@@ -41031,8 +41052,8 @@ html body #settings-card #cur-btn:not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):n
 <script id="currency-dropdown-js">
 (function(){
   var sel, btn, list, card;
-  function code(){ var o = sel.options[sel.selectedIndex]; if(!o) return sel.value; if(sel.value === 'auto'){ var m = (o.textContent || '').match(/\(([A-Z]{3})\)/); if(m) return m[1]; var m2 = (o.textContent || '').match(/^\s*([A-Z]{3})\b/); return m2 ? (m2[1] + ' (Default)') : 'AUTO'; } return sel.value; }
-  function refresh(){ if(btn){ var cd = code(); var mm = cd.match(/^([A-Z]{3}) \(Default\)$/); if(mm){ if(btn.__cd !== cd) { btn.__cd = cd; btn.innerHTML = '<span data-mb-skip="1" data-uc-skip="1" data-tc="1" data-floor="1" style="display:block;color:#ffd23a!important;-webkit-text-fill-color:#ffd23a!important;font-size:13px!important;line-height:1.1!important">' + mm[1] + ' \u25BE</span><span data-mb-skip="1" data-uc-skip="1" data-tc="1" data-floor="1" style="display:block;color:#ffd23a!important;-webkit-text-fill-color:#ffd23a!important;font-size:9px!important;line-height:1.1!important;font-weight:700">(Default)</span>'; } } else { btn.__cd = null; btn.textContent = cd + ' \u25BE'; } btn.style.setProperty('font-size','11px','important'); btn.style.setProperty('white-space','nowrap','important'); btn.style.setProperty('text-transform','none','important'); btn.style.setProperty('letter-spacing','0','important'); btn.style.setProperty('width','auto','important'); btn.style.setProperty('padding','4px 10px','important'); btn.style.setProperty('min-width','70px','important'); btn.style.setProperty('line-height','1.1','important'); } }
+  function code(){ var o = sel.options[sel.selectedIndex]; if(!o) return sel.value; if(sel.value === 'auto'){ var m = (o.textContent || '').match(/\(([A-Z]{3})\)/); if(m) return m[1]; var m2 = (o.textContent || '').match(/^\s*([A-Z]{3})\b/); return m2 ? (m2[1] + ' (' + ((o.textContent || '').replace(/^\s*[A-Z]{3}\s*/, '').trim() || 'Default') + ')') : 'AUTO'; } return sel.value; }
+  function refresh(){ if(btn){ var cd = code(); var mm = cd.match(/^([A-Z]{3}) \((.+)\)$/); if(mm){ if(btn.__cd !== cd) { btn.__cd = cd; btn.innerHTML = '<span data-mb-skip="1" data-uc-skip="1" data-tc="1" data-floor="1" style="display:block;color:#ffd23a!important;-webkit-text-fill-color:#ffd23a!important;font-size:13px!important;line-height:1.1!important">' + mm[1] + ' \u25BE</span><span data-mb-skip="1" data-uc-skip="1" data-tc="1" data-floor="1" style="display:block;color:#ffd23a!important;-webkit-text-fill-color:#ffd23a!important;font-size:10px!important;line-height:1.1!important;font-weight:700">(' + mm[2] + ')</span>'; } } else { btn.__cd = null; btn.textContent = cd + ' \u25BE'; } btn.style.setProperty('font-size','11px','important'); btn.style.setProperty('white-space','nowrap','important'); btn.style.setProperty('text-transform','none','important'); btn.style.setProperty('letter-spacing','0','important'); btn.style.setProperty('width','auto','important'); btn.style.setProperty('padding','4px 10px','important'); btn.style.setProperty('min-width','70px','important'); btn.style.setProperty('line-height','1.1','important'); } }
   function label(o){ if(o.value === 'auto'){ var mm=(o.textContent||'').match(/^\s*([A-Z]{3})\b/); return mm ? mm[1]+' (Default)' : (o.textContent || '').trim(); } var t = (o.textContent || '').trim(); var m = t.match(/^(.*?)\s*\(([A-Z]{3})\)\s*$/); return m ? (m[1] + ' ' + m[2]) : t; }
   function scaleOf(){ return card.offsetWidth ? card.getBoundingClientRect().width / card.offsetWidth : 1; }
   function close(){ if(list){ list.remove(); list = null; } }
@@ -43062,17 +43083,17 @@ body:has(#chapter-win.open) button.up, body:has(#chapter-win.open) button.down{ 
     if(show && hudOn){
       if(fab.parentNode !== hudEl) hudEl.insertBefore(fab, hudEl.firstChild);
       var P = function(e, k, v){ if(e) e.style.setProperty(k, v, 'important'); };
-      P(fab,'position','relative'); P(fab,'left','auto'); P(fab,'top','auto'); P(fab,'transform','none'); P(fab,'width','36px'); P(fab,'height','37px'); P(fab,'min-height','0'); P(fab,'justify-content','center'); P(fab,'order','0'); P(fab,'flex','0 0 auto'); P(fab,'margin','-7px 27px -7px 2px'); P(fab,'padding','0'); P(fab,'align-items','center'); P(fab,'z-index','auto'); P(fab,'align-self','center');
+      P(fab,'position','relative'); P(fab,'left','auto'); P(fab,'top','auto'); P(fab,'transform','none'); P(fab,'width','46px'); P(fab,'height','37px'); P(fab,'min-height','0'); P(fab,'justify-content','center'); P(fab,'order','0'); P(fab,'flex','0 0 auto'); P(fab,'margin','-7px 27px -7px 2px'); P(fab,'padding','0'); P(fab,'align-items','center'); P(fab,'z-index','auto'); P(fab,'align-self','center');
       /* bigger Shop icon with its own gold border so it stands out from the other info boxes; the SALE tag sits on the top edge of that border, ABOVE the roof (never on it) */
       P(fab,'background','linear-gradient(#3a2a8f,#1c1260)'); P(fab,'box-shadow','0 0 8px rgba(255,205,60,.8), inset 0 0 0 1px rgba(0,0,0,.35)'); P(fab,'border','2.5px solid #ffd23f'); P(fab,'border-radius','12px'); P(fab,'box-sizing','border-box');
-      P(icoEl,'width','21px'); P(icoEl,'height','18px'); P(labEl,'font-size','6px'); P(fab,'gap','0'); P(fab,'line-height','1');
-      P(saleEl,'top','-3px'); P(saleEl,'left','calc(100% + 10.5px)'); P(saleEl,'right','auto'); P(saleEl,'transform','none');      /* beside the gold shop border (outside it, to the top right) - touches nothing */ P(saleEl,'font-size','6.5px'); P(saleEl,'padding','1px 3px'); P(saleEl,'z-index','2');
+      P(icoEl,'width','21px'); P(icoEl,'height','18px'); P(labEl,'font-size','9px'); P(fab,'gap','0'); P(fab,'line-height','1');
+      P(saleEl,'top','auto'); P(saleEl,'bottom','calc(100% + 1px)'); P(saleEl,'left','-6px'); P(saleEl,'right','auto'); P(saleEl,'transform','none'); P(saleEl,'white-space','nowrap'); P(saleEl,'max-width','none'); try{ var sfs = 9; P(saleEl,'font-size', sfs + 'px'); while(sfs > 7.5 && saleEl.getBoundingClientRect().width > 54){ sfs -= .25; P(saleEl,'font-size', sfs + 'px'); } }catch(e){}      /* centred on the top edge of the gold shop border, narrower than the shop box plus a little: touches no other text */ P(saleEl,'padding','0 3px'); P(saleEl,'line-height','1.15'); P(saleEl,'z-index','2');
       fab.setAttribute('data-docked','1');
       /* the info is laid out on TWO lines beside the Shop box, small and still: the look is a style sheet (see sf-two-css), so no other script can make it jump */
       try{
         hudEl.classList.add('sf-two');
         Array.prototype.forEach.call(hudEl.children, function(k){ if(k !== fab && k.id !== 'level-hud' && k.id !== 'clock' && k.id !== 'lives' && k.offsetWidth > 5) k.classList.add('sf-score'); });
-        P(fab,'grid-area','1 / 1 / 3 / 2'); P(fab,'margin','0 26px 0 2px');
+        P(fab,'grid-area','1 / 1 / 3 / 2'); P(fab,'margin','0 2px 0 22px');
       }catch(e){}
       label();
       return;
@@ -43235,7 +43256,7 @@ html body #advid-confirm-btns#advid-confirm-btns#advid-confirm-btns#advid-confir
     var it = queue.shift(), done = false, ss = window.speechSynthesis;
     function fin(){ if(done) return; done = true; clearTimeout(timer); gapTimer = setTimeout(next, GAP); }
     try {
-      var u = new SpeechSynthesisUtterance(it.text); u.voice = it.voice; u.lang = (it.voice && it.voice.lang) || it.lang; u.rate = 0.92; u.pitch = 1.2; u.volume = 1;
+      var u = new SpeechSynthesisUtterance(it.text); u.voice = it.voice; u.lang = (it.voice && it.voice.lang) || it.lang; u.rate = (String(u.lang).slice(0,2).toLowerCase() === 'en') ? 1.15 : 1.4; u.pitch = 1.2; u.volume = 1;
       u.onend = fin; u.onerror = fin; keep.push(u); if(keep.length > 12) keep.shift();      // (kept in a list so the browser never drops the line half way)
       timer = setTimeout(fin, 3500 + it.text.length * 140);                                   // safety: never get stuck waiting for a line that will not end
       ss.speak(u);
@@ -43245,7 +43266,9 @@ html body #advid-confirm-btns#advid-confirm-btns#advid-confirm-btns#advid-confir
   window.__storyTalk = function(shown, spoken, isMuted){
     try {
       if(isMuted || !window.speechSynthesis || typeof SpeechSynthesisUtterance === 'undefined') return false;
+      if(navigator.userActivation && !navigator.userActivation.hasBeenActive) return false;      /* the phone cannot speak before the player has touched the page, so the words are written instead */
       var code = curLang(), v = pick(code); if(!v) return false;
+      if(!String(spoken || '').trim()) return true;      /* a line with no words to say stays silent (and is not written either) */
       var now = Date.now(), key = code + '|' + spoken;
       if(!said[key] || now - said[key] > 9000){
         said[key] = now; queue.push({ text: spoken, voice: v, lang: TAG[code] });
@@ -43254,7 +43277,18 @@ html body #advid-confirm-btns#advid-confirm-btns#advid-confirm-btns#advid-confir
       return true;
     } catch(e){ return false; }
   };
-  window.__storyBusy = function(){ return playing || queue.length > 0; };
+  /* the Princess's "Help!": in English the recorded clip is used; in any other language the word is said in THAT language by the phone's own voice (never in English) */
+  window.__helpLangEn = function(){ try { return curLang() === 'en'; } catch(e){ return true; } };
+  window.__helpSay = function(word){
+    try {
+      var code = curLang(); if(code === 'en') return 'en';
+      var ss = window.speechSynthesis, v = pick(code); if(!ss || typeof SpeechSynthesisUtterance === 'undefined' || !v) return 'none';
+      var u = new SpeechSynthesisUtterance(String(word || '').replace(/[!！]+/g, '').trim()); u.voice = v; u.lang = v.lang || TAG[code]; u.pitch = 1.9; u.rate = 1.3; u.volume = 1;
+      window.__helpPend = (window.__helpPend || 0) + 1; var hd = false; var hfin = function(){ if(hd) return; hd = true; window.__helpPend = Math.max(0, (window.__helpPend || 1) - 1); }; u.onend = hfin; u.onerror = hfin; setTimeout(hfin, 2500);
+      keep.push(u); if(keep.length > 12) keep.shift(); ss.speak(u); return 'said';
+    } catch(e){ return 'none'; }
+  };
+  window.__storyBusy = function(){ return playing || queue.length > 0 || (window.__helpPend || 0) > 0; };
   window.__storyTrim = function(){ queue.length = 0; };      // drop the lines still waiting, but let the line being spoken right now finish by itself
   window.__storyStop = function(){ try { queue.length = 0; playing = false; clearTimeout(timer); clearTimeout(gapTimer); window.speechSynthesis && window.speechSynthesis.cancel(); } catch(e){} };
   window.__storyVoiceInfo = function(){ var c = curLang(), v = pick(c); return { lang:c, voice: v ? v.name : null, local: v ? !!v.localService : null }; };
@@ -43297,7 +43331,11 @@ html body #advid-confirm-btns#advid-confirm-btns#advid-confirm-btns#advid-confir
       var c = window.__gameLang || localStorage.getItem('smashtiles_lang_v1') || 'en'; var L = S[c]; if(!L) return null;
       if(key === 'BANNER1') return c === 'en' ? null : 'Smash Tiles ' + L[5];
       if(key === 'BANNER2') return c === 'en' ? null : L[6];
-      if(key in K) return L[K[key]];
+      if(key in K){ var line = L[K[key]];
+        if(K[key] === 1){ var ps = line.match(/[^!！。?？]+[!！。?？]*\s*/g); if(ps && ps.length >= 3) line = ps.slice(0, ps.length - 1).join('').trim(); else line = line.replace(/\s*[,，、،][^,，、،!！。?？]*([!！。?？])\s*$/, '$1'); }   /* fewer words: the last bit ("no download") is left out of the spoken line, the banner still says it */
+        if(K[key] === 0){ var p0 = line.match(/[^!！。?？]+[!！。?？]*\s*/g); if(p0 && p0.length >= 2 && p0[p0.length - 1].trim().split(/\s+/).length <= 2) line = p0.slice(0, p0.length - 1).join('').trim(); }   /* the Princess's own "Help!" is said separately, so the first line does not repeat it */
+        if(K[key] === 3) return ' ';   /* the closing 'your turn' line is dropped from the voice: the clip is 6-7 seconds and the voice stays at a normal, easy-to-follow speed */
+        return line; }
     } catch(e){}
     return null;
   };
@@ -44179,11 +44217,11 @@ html body #leaderboard-card#leaderboard-card#leaderboard-card#leaderboard-card#l
       if(cat === 'deals'){ btn(t, '#ff7a93', '#e8113f', '#7d0020', '#ffffff'); return; }
       var c = TABS[cat] || TABS.coins; btn(t, c[0], c[1], c[2], c[3]);
     });
-    all('#shop-cat-title', function(e){ txt(e, '#ffd23a', {'font-size':'24px','font-weight':'900'}); });
-    all('.so-title', function(e){ txt(e, '#ffd23a', {'font-size':'20px','font-weight':'900'}); var sp = e.querySelector('span'); if(sp) txt(sp, '#35d0ff', {'font-size':'15px'}); });
+    all('#shop-cat-title', function(e){ txt(e, '#ffd23a', {'font-weight':'900'}); if(!e.__fb) e.style.setProperty('font-size','24px','important'); });
+    all('.so-title', function(e){ txt(e, '#ffd23a', {'font-weight':'900'}); if(!e.__fb) e.style.setProperty('font-size','20px','important'); var sp = e.querySelector('span'); if(sp) txt(sp, '#35d0ff', {'font-size':'15px'}); });
     function card(e){ own(e); P(e,'background-image','linear-gradient(160deg,#3b1696 0%,#6d28d9 100%)'); P(e,'background-color','#4c1d95'); P(e,'border','2px solid #ffd23a'); P(e,'box-shadow','0 4px 14px rgba(0,0,0,.35)'); P(e,'border-radius','16px'); }
     all('.so-card', function(e, i){
-      card(e); P(e,'display','flex'); P(e,'flex-direction','column'); P(e,'align-items','center'); P(e,'text-align','center'); P(e,'gap','8px'); P(e,'padding','16px 14px'); P(e,'position','relative');
+      card(e); P(e,'display','flex'); P(e,'flex-direction','column'); P(e,'align-items','center'); P(e,'text-align','center'); P(e,'gap','8px'); P(e,'padding','42px 14px 16px'); P(e,'position','relative');
       txt(e.querySelector('.so-tier'), TIER[i % TIER.length], {'font-weight':'900','font-size':'13px','letter-spacing':'.08em','text-transform':'uppercase'});
       txt(e.querySelector('.so-name'), '#ffffff', {'font-weight':'900','font-size':'18px'});
       txt(e.querySelector('.so-avail'), '#35d0ff', {'font-weight':'800','font-size':'14px'});
@@ -44437,7 +44475,7 @@ html body .acc-h:not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):
 (function(){
   /* Every button in the game (both modes, every screen size, any phone text-size setting): the FULL words stay inside the button.
      If a word is wider (or the text taller) than its button, the text is scaled down just enough - before the screen paints. */
-  var MIN = 7, INSET = 2, busy = false, queue = new Set(), fixes = new WeakMap(), marked = new Set();
+  var MIN = 10, INSET = 2, busy = false, queue = new Set(), fixes = new WeakMap(), marked = new Set();
   var RX = /tab|btn|button|cl-cell|acc-h|so-buy|chip|pill/i;
   function P(e,k,v){ if(e.style.getPropertyValue(k)!==v || e.style.getPropertyPriority(k)!=='important') e.style.setProperty(k,v,'important'); }
   function looks(e){
@@ -44554,7 +44592,7 @@ html body .acc-h:not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):
   function run(){
     var all=document.body.querySelectorAll('*');
     for(var i=0;i<all.length;i++){ var e=all[i];
-      if(SKIP.test(e.tagName)||e.closest('svg')||e.closest('.acc-h')||e.closest('#language-dropdown-trigger')||e.closest('#hud')||e.closest('.set-toggle')||e.closest('#cur-btn')||e.closest('#wheel-close')||e.id==='signOutBtn') continue;
+      if(e.hasAttribute('data-fit')||SKIP.test(e.tagName)||e.closest('svg')||e.closest('.acc-h')||e.closest('#language-dropdown-trigger')||e.closest('#hud')||e.closest('.set-toggle')||e.closest('#cur-btn')||e.closest('#wheel-close')||e.id==='signOutBtn') continue;
       var t=''; for(var c=e.firstChild;c;c=c.nextSibling){ if(c.nodeType===3) t+=c.nodeValue; }
       if(!/[A-Za-z0-9]/.test(t)) continue;
       if(!e.getClientRects().length) continue;
@@ -44649,7 +44687,7 @@ html body #shopFab:not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z):not(#_z
   function lsShown(){ var l = document.getElementById('level-selector'); return !!(l && !l.classList.contains('hide')); }
   function watch(){
     var sh = overlayShown() ? ('o' + (lsShown() ? 'l' : 'm')) : '';
-    if(sh && sh !== wasShown && H.classList.contains('sm-ready')){ H.classList.remove('sm-ready'); settle(1500, 280); }
+    if(sh && sh !== wasShown && H.classList.contains('sm-ready')){ if(window.__noSettle){ window.__noSettle = false; } else { H.classList.remove('sm-ready'); settle(1500, 280); } }
     wasShown = sh;
   }
   function start(){
@@ -45069,6 +45107,102 @@ html body #cl-theme-label[data-th="2"]::before{ content:'\1F43E  '; }
 html body #cl-theme-label[data-th="3"]::before{ content:'\26BD  '; }
 html body #cl-theme-label[data-th="4"]::before{ content:'\1F30D  '; }
 html body #cl-theme-label[data-th="5"]::before{ content:'\1F3DB\FE0F  '; }
+</style>
+<script id="hdr-fit">(function(){
+  /* Game page top bar, every language: the Sign Out button never touches the title, and the label under the Shop icon always fits. */
+  function q(i){ return document.getElementById(i); }
+  function fs(e,px){ e.style.setProperty('font-size', px + 'px', 'important'); }
+  function run(){
+    try{
+      if(!document.body.classList.contains('in-level')) return;
+      var so = q('signOutBtn'), ti = q('ov-title'), hb = q('hbBtn');
+      if(so && ti && so.offsetWidth > 0 && ti.offsetWidth > 0){
+        var W = document.documentElement.clientWidth, tr = ti.getBoundingClientRect();
+        var room = Math.min(84, (W - 6) - (tr.right + 8));    /* a normal-size button: the words go on two lines */
+        so.style.setProperty('white-space','normal','important'); so.style.setProperty('max-width', room + 'px', 'important'); so.style.setProperty('width','min-content','important'); so.style.setProperty('text-align','center','important'); so.style.setProperty('line-height','1.1','important'); so.style.setProperty('overflow-wrap','normal','important');
+        var f = 10; fs(so, f);
+        while(f > 6 && (so.scrollWidth > so.clientWidth + 1 || so.getBoundingClientRect().width > room + 1)){ f -= .5; fs(so, f); }
+      }
+      /* readable text in the info box in every language: bigger labels and values, then each item shrinks only if it would touch its neighbour */
+      var hd = q('hud');
+      if(hd && hd.offsetWidth > 0){
+        var WW = document.documentElement.clientWidth, big = /^(hi|ar|th|bn|ur|he|ja|ko|zh|hy|el|ru|uk|bg)/.test((document.documentElement.lang || (function(){ try{ return localStorage.getItem('smashtiles_lang_v1') || ''; }catch(e){ return ''; } })() || '')), LB = big ? 12 : 11, VB = big ? 14 : 13;
+        var lh = q('level-hud'), lv = q('lives'), ck = q('clock'), sc = hd.querySelector('.sf-score');
+        [lh, lv, ck, sc].forEach(function(it){ if(!it || !it.offsetWidth) return; it.style.setProperty('transform','none','important'); it.style.setProperty('transform-origin','left center','important');
+          var sp = it.querySelector('span'); if(sp) fs(sp, LB);
+          Array.prototype.forEach.call(it.querySelectorAll('b,#lv,#score,.lx,.lh'), function(b){ fs(b, VB); });
+          it.style.setProperty('justify-self','start','important'); it.style.setProperty('justify-content','flex-start','important'); it.style.setProperty('align-self','center','important'); it.style.setProperty('text-align','left','important');
+          if(it === ck){ Array.prototype.forEach.call(it.children, function(ch, ci){ fs(ch, ci === 0 ? LB : VB); ch.style.setProperty('line-height','1.15','important'); }); } });
+        function cont(e){ var r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect(); }
+        function shrink(e, limit){ if(!e || !e.offsetWidth) return; var r = cont(e), av = limit - r.left; if(r.width > av && av > 20) e.style.setProperty('transform','scale(' + Math.max(.4, av / r.width).toFixed(3) + ')','important'); }
+        var ckL = (ck && ck.offsetWidth) ? cont(ck).left : WW, scL = (sc && sc.offsetWidth) ? cont(sc).left : WW;
+        shrink(lh, ckL - 6); shrink(lv, scL - 6); shrink(sc, WW - 8); shrink(ck, WW - 8);
+      }
+      document.querySelectorAll('#shop .so-badge').forEach(function(bd){ var sp = bd.querySelector('span'); if(!sp || !bd.offsetWidth) return; sp.style.setProperty('white-space','nowrap','important'); sp.style.setProperty('overflow','visible','important'); sp.style.setProperty('width','max-content','important'); sp.style.setProperty('font-size','11px','important');
+        var need = Math.ceil(sp.getBoundingClientRect().width) + 32; var tw = Math.max(40, need);
+        if(true){ bd.style.setProperty('width', 'max-content', 'important'); bd.style.setProperty('min-width', '44px', 'important'); bd.style.setProperty('box-sizing', 'border-box', 'important'); bd.style.setProperty('border-radius', '16px', 'important'); bd.style.setProperty('left', 'auto', 'important'); bd.style.setProperty('right', '8px', 'important'); bd.style.setProperty('top', '8px', 'important'); bd.style.setProperty('height', '34px', 'important'); bd.style.setProperty('min-height', '0', 'important'); bd.style.setProperty('padding', '2px 14px', 'important'); } });
+      var db = q('details-body');                          /* Details page: one column when a long word would not fit two-up at a readable size */
+      if(db && db.offsetWidth > 0){
+        var hs = db.querySelectorAll('.acc-h'); if(hs.length){
+          var cvx = (window.__cvx = window.__cvx || document.createElement('canvas').getContext('2d')), fam = getComputedStyle(hs[0]).fontFamily, mx = 0, avail = 1e9;
+          for(var hi = 0; hi < hs.length; hi++){ var hh = hs[hi], hc = getComputedStyle(hh); cvx.font = '700 12px ' + fam;
+            (hh.textContent || '').toUpperCase().split(/\s+/).forEach(function(w){ mx = Math.max(mx, cvx.measureText(w).width); });
+            if(db.getAttribute('data-onecol') !== '1') avail = Math.min(avail, hh.clientWidth - parseFloat(hc.paddingLeft) - parseFloat(hc.paddingRight) - 28); }
+          if(db.getAttribute('data-onecol') !== '1' && mx > avail && avail < 1e8){
+            db.setAttribute('data-onecol','1'); db.style.setProperty('grid-template-columns','minmax(0,1fr)','important');
+            for(var hj = 0; hj < hs.length; hj++){ hs[hj].style.removeProperty('font-size'); hs[hj].removeAttribute('data-fit'); }
+          }
+        }
+      }
+      document.querySelectorAll('#shop-cat-title, #shop .so-title, #shop .deals-head b').forEach(function(t){      /* shop headings: the longest word always fits the box */
+        if(!t.offsetWidth) return; var cs0 = getComputedStyle(t), cvy = (window.__cvx = window.__cvx || document.createElement('canvas').getContext('2d'));
+        var base = t.__fb || (t.__fb = parseFloat(cs0.fontSize)), f = base, gd = 0;
+        t.style.setProperty('white-space','normal','important'); t.style.setProperty('overflow-wrap','normal','important'); t.style.setProperty('max-width','100%','important'); t.style.setProperty('font-size', f + 'px', 'important');
+        function ovr(){ var rg = document.createRange(); rg.selectNodeContents(t); var rr = [].slice.call(rg.getClientRects()), mxr = 0; rr.forEach(function(q){ if(q.width > 1) mxr = Math.max(mxr, q.right); }); var tb = t.getBoundingClientRect(), pr = parseFloat(getComputedStyle(t).paddingRight) || 0; return mxr > tb.right - pr + 1; }
+        while(ovr() && f > 11 && gd++ < 40){ f -= .5; t.style.setProperty('font-size', f + 'px', 'important'); } });
+      document.querySelectorAll('.set-row').forEach(function(r){ if(!r.offsetWidth) return; var lb = r.firstElementChild, tg = r.querySelector('.set-toggle'); if(!lb) return;
+        ['white-space:normal','overflow-wrap:anywhere','min-width:0','flex:1 1 0px','line-height:1.15'].forEach(function(d){ var k = d.split(':'); lb.style.setProperty(k[0], k[1], 'important'); });
+        if(tg){ tg.style.setProperty('flex','none','important'); tg.style.setProperty('width','auto','important'); tg.style.setProperty('min-width','0','important'); [].forEach.call(tg.querySelectorAll('*'), function(x){ if(/\S/.test(x.textContent) && !x.children.length){ x.style.setProperty('font-size','11px','important'); x.style.setProperty('white-space','nowrap','important'); x.style.setProperty('padding-left','6px','important'); x.style.setProperty('padding-right','6px','important'); } }); } });
+      var lab = document.querySelector('#shopFab .sf-lab');
+      if(lab && lab.offsetWidth > 0){ var lf = 9; fs(lab, lf); while(lf > 7 && lab.getBoundingClientRect().width > 40){ lf -= .25; fs(lab, lf); } }
+    }catch(e){}
+  }
+  setInterval(run, 500); window.addEventListener('resize', run);
+})();</script>
+<script id="btn-fit">(function(){
+  /* Every button / tab / label that holds text: if the words are wider than the button (any language), the text shrinks (then wraps) until it fits inside. */
+  var SEL = 'button,[role=button],input[type=button],input[type=submit],.shop-tab,[class*=btn],[class*=button],a.cu-hit';
+  function tr(e){ var w = document.createTreeWalker(e, NodeFilter.SHOW_TEXT, null), n, L = 1e9, R = -1e9;
+    while((n = w.nextNode())){ if(!/\S/.test(n.nodeValue)) continue; var p = n.parentNode; if(p && p.closest && p.closest('svg')) continue; var r = document.createRange(); r.selectNodeContents(n); var b = r.getBoundingClientRect(); if(!b.width) continue; L = Math.min(L, b.left); R = Math.max(R, b.right); }
+    return [L, R]; }
+  function over(e){ var b = e.getBoundingClientRect(), t = tr(e); return t[1] > t[0] && (t[1] > b.right + 1 || t[0] < b.left - 1); }
+  function vis(e){ var b = e.getBoundingClientRect(), cs = getComputedStyle(e); return b.bottom > 0 && b.top < window.innerHeight && b.right > 0 && b.left < window.innerWidth && cs.visibility !== 'hidden' && cs.opacity !== '0'; }
+  function pass(){
+    try{
+      var list = document.querySelectorAll(SEL);
+      for(var i = 0; i < list.length; i++){
+        var e = list[i];
+        if(e.id === 'signOutBtn' || e.tagName === 'SVG' || !e.offsetWidth || !e.clientWidth || !vis(e)) continue;
+        var t = e.textContent; if(!/\S/.test(t)) continue;
+        if(e.__fitT !== undefined && e.__fitT !== t){ e.removeAttribute('data-fit'); e.style.removeProperty('font-size'); e.style.removeProperty('white-space'); e.style.removeProperty('line-height'); e.__fitT = undefined; }
+        if(!over(e)) continue;
+        var cs = getComputedStyle(e); if(cs.overflowX === 'scroll' || cs.overflowX === 'auto') continue;
+        var f = parseFloat(cs.fontSize), min = Math.max(8, f * .6), n = 0;
+        e.setAttribute('data-fit','1'); e.__fitT = t;
+        while(over(e) && f > min && n++ < 24){ f -= .5; e.style.setProperty('font-size', f + 'px', 'important'); }
+        if(over(e)){ e.style.setProperty('white-space','normal','important'); e.style.setProperty('line-height','1.1','important'); n = 0; while(over(e) && f > 8 && n++ < 12){ f -= .5; e.style.setProperty('font-size', f + 'px', 'important'); } }
+      }
+    }catch(x){}
+  }
+  setInterval(pass, 700); window.addEventListener('resize', pass);
+})();</script>
+<style id="advid-no-x">html body #advid-x, html body #advid-x *{ display:none !important; visibility:hidden !important; }</style>
+<style id="so-badge-pill">html body #shop#shop#shop .so-badge.so-badge.so-badge, html body #shop#shop#shop #shop-items .so-badge.so-badge{ width:auto !important; min-width:44px !important; height:auto !important; min-height:40px !important; padding:4px 8px !important; border-radius:14px !important; box-sizing:border-box !important; transform:rotate(-8deg) !important; } html body #shop#shop#shop .so-badge.so-badge span{ font-size:10px !important; white-space:nowrap !important; } html body #shop#shop#shop .so-badge.so-badge b{ font-size:13px !important; }</style>
+<style id="deal-badge-room">html body #shop .so-card, html body #shop #shop-items .item{ margin-top:14px !important; } html body #shop .so-title{ margin-bottom:6px !important; }</style>
+<style id="btn-icon-gap">html body #fgo-share-wrap .mb-lbl{ margin-left:8px !important; }</style>
+<style id="settings-rows-fit">
+html body .set-row > :first-child{ flex:1 1 0 !important; min-width:0 !important; white-space:normal !important; overflow-wrap:anywhere !important; line-height:1.15 !important; }
+html body .set-row .set-toggle *{ font-size:11px !important; white-space:nowrap !important; }
 </style>
 </body>
 
