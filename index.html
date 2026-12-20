@@ -45227,6 +45227,36 @@ function fit(){try{
 }catch(x){}}
 setInterval(fit,400); window.addEventListener('resize',fit);
 })();</script>
+<script id="so-game-pin">(function(){
+/* Sign Out on the game page: ONE owner. Other scripts used to resize it every tick (11-13px vs 10px) so it pulsed big/small.
+   Now their size-related writes are ignored while in a level, and this pin sets one wide single-line pill that never changes. */
+var SIZE={'font-size':1,'line-height':1,'white-space':1,'width':1,'min-width':1,'max-width':1,'padding':1,'height':1,'min-height':1,'border-radius':1,'text-align':1,'overflow-wrap':1,'word-break':1,'overflow':1,'transform':1,'scale':1,'zoom':1,'letter-spacing':1,'display':1,'box-sizing':1};
+var mine=false, inited=false;
+function lvl(){ return document.body && document.body.classList.contains('in-level'); }
+function guard(e){
+  if(inited) return; inited=true;
+  var st=e.style, sp=st.setProperty.bind(st), rp=st.removeProperty.bind(st);
+  st.setProperty=function(k,v,p){ if(!mine && lvl() && SIZE[String(k).toLowerCase()]) return; return sp(k,v,p); };
+  st.removeProperty=function(k){ if(!mine && lvl() && SIZE[String(k).toLowerCase()]) return ''; return rp(k); };
+}
+function put(e,k,v){ if(e.style.getPropertyValue(k)!==v || e.style.getPropertyPriority(k)!=='important'){ e.style.setProperty(k,v,'important'); } }
+function run(){ try{
+  var e=document.getElementById('signOutBtn'); if(!e) return; guard(e);
+  if(!lvl()) return;
+  if(!e.offsetWidth && getComputedStyle(e).display==='none') return;
+  mine=true;
+  var W=document.documentElement.clientWidth, ti=document.getElementById('ov-title');
+  var room=120; if(ti && ti.offsetWidth){ var tr=ti.getBoundingClientRect(); room=Math.max(60,Math.min(120,(W-6)-(tr.right+8))); }
+  put(e,'white-space','nowrap'); put(e,'width','auto'); put(e,'min-width','0'); put(e,'max-width','none');
+  put(e,'height','auto'); put(e,'min-height','0'); put(e,'padding','4px 10px'); put(e,'line-height','14px');
+  put(e,'text-align','center'); put(e,'border-radius','999px'); put(e,'letter-spacing','0'); put(e,'overflow','visible');
+  put(e,'transform','none'); put(e,'box-sizing','border-box');
+  var f=11.5; put(e,'font-size',f+'px');
+  var n=0; while(f>6 && e.getBoundingClientRect().width>room && n<24){ f-=.5; put(e,'font-size',f+'px'); n++; }
+  mine=false;
+}catch(x){ mine=false; } }
+setInterval(run,150); window.addEventListener('resize',run);
+})();</script>
 <script id="sale-left-fit">(function(){setInterval(function(){try{
  var e=document.querySelector('.sf-sale'), f=document.getElementById('shopFab'); if(!e||!f||!document.body.classList.contains('in-level')) return;
  var r=e.getBoundingClientRect(), fr=f.getBoundingClientRect(); if(!r.width||!fr.width) return;
