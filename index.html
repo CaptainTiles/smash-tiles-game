@@ -19269,7 +19269,7 @@ function introFinish(){
     if(navigator.userActivation && !navigator.userActivation.hasBeenActive){
       const gate = document.createElement('div'); gate.id = 'open-gate';
       gate.style.cssText = 'position:fixed;left:0;top:0;right:0;bottom:0;z-index:2147483000;background:#2a54ab;display:flex;align-items:center;justify-content:center;cursor:pointer;-webkit-tap-highlight-color:transparent';
-      gate.innerHTML = '<style>@keyframes ogPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}</style><div style="position:relative;animation:ogPulse 1.3s ease-in-out infinite;width:34vmin;height:34vmin;max-width:190px;max-height:190px;border-radius:50%;background:linear-gradient(180deg,#2f9e1e,#17700f);border:6px solid #e6f9dc;box-shadow:0 8px 0 #0d4608,0 12px 18px rgba(0,0,0,.3);display:flex;align-items:center;justify-content:center"><div style="width:0;height:0;margin-left:9%;border-style:solid;border-width:6.5vmin 0 6.5vmin 11vmin;border-color:transparent transparent transparent #fff"></div></div>';
+      gate.innerHTML = '<style>@keyframes ogPulse{0%,100%{transform:translateY(0);box-shadow:0 15px 0 #0a3a06,0 20px 22px rgba(0,0,0,.35)}45%,60%{transform:translateY(12px);box-shadow:0 3px 0 #0a3a06,0 6px 10px rgba(0,0,0,.3)}}</style><div style="position:relative;animation:ogPulse 1.2s ease-in-out infinite;width:34vmin;height:34vmin;max-width:190px;max-height:190px;border-radius:50%;background:linear-gradient(180deg,#2f9e1e,#17700f);border:3px solid #000;box-shadow:0 15px 0 #0a3a06,0 20px 22px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center"><div style="width:0;height:0;margin-left:9%;border-style:solid;border-width:6.5vmin 0 6.5vmin 11vmin;border-color:transparent transparent transparent #000"></div></div>';
       document.body.appendChild(gate);
       let used = false; const start = () => { if(used) return; used = true; try { gate.remove(); } catch(e){} run(); };
       gate.addEventListener('pointerdown', start); gate.addEventListener('click', start);
@@ -43088,7 +43088,7 @@ body:has(#chapter-win.open) button.up, body:has(#chapter-win.open) button.down{ 
       /* bigger Shop icon with its own gold border so it stands out from the other info boxes; the SALE tag sits on the top edge of that border, ABOVE the roof (never on it) */
       P(fab,'background','linear-gradient(#3a2a8f,#1c1260)'); P(fab,'box-shadow','0 0 8px rgba(255,205,60,.8), inset 0 0 0 1px rgba(0,0,0,.35)'); P(fab,'border','2.5px solid #ffd23f'); P(fab,'border-radius','12px'); P(fab,'box-sizing','border-box');
       P(icoEl,'width','21px'); P(icoEl,'height','18px'); P(labEl,'font-size','9px'); P(fab,'gap','0'); P(fab,'line-height','1');
-      P(saleEl,'top','auto'); P(saleEl,'bottom','calc(100% + 14px)'); P(saleEl,'left','var(--sale-left,-4px)'); P(saleEl,'right','auto'); P(saleEl,'transform','none'); P(saleEl,'white-space','nowrap'); P(saleEl,'max-width','none'); try{ var sfs = 9; P(saleEl,'font-size', sfs + 'px'); while(sfs > 6.5 && saleEl.getBoundingClientRect().width > 40){ sfs -= .25; P(saleEl,'font-size', sfs + 'px'); } }catch(e){}      /* centred on the top edge of the gold shop border, narrower than the shop box plus a little: touches no other text */ P(saleEl,'padding','0 2px'); P(saleEl,'line-height','1.15'); P(saleEl,'z-index','2');
+      P(saleEl,'top','var(--sale-top,0px)'); P(saleEl,'bottom','auto'); P(saleEl,'left','var(--sale-left,-40px)'); P(saleEl,'right','auto'); P(saleEl,'transform','var(--sale-tf,none)'); P(saleEl,'transform-origin','left center'); P(saleEl,'white-space','nowrap'); P(saleEl,'max-width','none'); try{ var sfs = 9; P(saleEl,'font-size', sfs + 'px'); while(sfs > 7 && saleEl.getBoundingClientRect().width / (parseFloat(document.documentElement.style.getPropertyValue('--sale-s')) || 1) > 30){ sfs -= .25; P(saleEl,'font-size', sfs + 'px'); } }catch(e){}      /* centred on the top edge of the gold shop border, narrower than the shop box plus a little: touches no other text */ P(saleEl,'padding','0 2px'); P(saleEl,'line-height','1.15'); P(saleEl,'z-index','2');
       fab.setAttribute('data-docked','1');
       /* the info is laid out on TWO lines beside the Shop box, small and still: the look is a style sheet (see sf-two-css), so no other script can make it jump */
       try{
@@ -43184,7 +43184,7 @@ html body #wheel-pop #wheel-result .wc-congrats{ display:block !important; font-
       items.sort(function(a, b){ var ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect(); return (Math.abs(ra.top - rb.top) > 30) ? ra.top - rb.top : ra.left - rb.left; });
       items.forEach(function(d, k){
         var lab = d.querySelector('span'), val = d.querySelector('b');
-        if(lab) P(lab, k % 2 === 0 ? GREEN : ORANGE);
+        if(lab) P(lab, (d.id === 'clock' || d.id === 'lives') ? ORANGE : GREEN);
         if(val){ P(val, RED); var sp = val.querySelectorAll('span'); for(var q = 0; q < sp.length; q++) P(sp[q], RED); }
       });
     }catch(e){}
@@ -45043,12 +45043,12 @@ html body #pauseTop.resume span::before{left:50%;top:50%;bottom:auto;width:0;hei
     var lsel = $g('level-selector');                                  // the game info box does not belong on the Random Level Selector page
     if(lsel && !lsel.classList.contains('hide') && lsel.offsetWidth > 0){ hud.style.setProperty('display','none','important'); hud.removeAttribute('data-slim'); return; }
     var two = !!(document.getElementById('shopFab') && document.getElementById('shopFab').getAttribute('data-docked') === '1');      // Shop box docked: the info sits on TWO small lines (Level, Time / Lives, Score), one fixed size
-    S_(hud, two ? 'display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto;grid-template-areas:none;align-items:center;justify-items:start;align-content:center;row-gap:0;column-gap:6px;padding:2px 8px 2px 10px;height:auto;min-height:0;position:relative'
+    S_(hud, two ? 'display:grid;grid-template-columns:auto max-content max-content;grid-template-rows:auto auto;grid-template-areas:none;align-items:center;justify-items:start;justify-content:start;align-content:center;row-gap:0;column-gap:10px;padding:2px 8px 2px 10px;height:auto;min-height:0;position:relative'
                 : 'display:flex;flex-wrap:nowrap;flex-direction:row;align-items:center;justify-content:space-around;gap:4px;padding:8px 10px;height:auto;min-height:0;grid-template-columns:none;position:relative');
     var score = $g('score') && $g('score').parentElement, tiles = $g('tiles') && $g('tiles').parentElement, spd = $g('spd') && $g('spd').parentElement;
     var hide = 'position:absolute;top:0;right:0;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none;margin:0;padding:0;border:0';
     [$g('chap-hud'), $g('mode-hud'), $g('coins-wrap'), tiles, spd].forEach(function(e){ S_(e, hide); });
-    var AREA = { 1:'1 / 2 / 2 / 3', 2:'1 / 3 / 2 / 4', 3:'2 / 2 / 3 / 3', 4:'2 / 3 / 3 / 4' };
+    var AREA = { 1:'1 / 2 / 2 / 3', 2:'1 / 3 / 2 / 4', 3:'2 / 3 / 3 / 4', 4:'2 / 2 / 3 / 3' };
     var item = function(ord){ return 'display:flex;flex-direction:row;align-items:baseline;gap:3px;grid-area:' + (two ? AREA[ord] : 'auto') + ';width:auto;min-width:0;margin:0;padding:0;border:0;background:none;white-space:nowrap;order:' + ord; };
     S_($g('level-hud'), item(1)); S_($g('clock'), item(2)); S_($g('lives'), item(3)); S_(score, item(4));
     [$g('level-hud'), $g('clock'), $g('lives'), score].forEach(function(e){ if(!e) return;
@@ -45129,18 +45129,18 @@ html body #cl-theme-label[data-th="5"]::before{ content:'\1F3DB\FE0F  '; }
       if(hd && hd.offsetWidth > 0){
         var WW = document.documentElement.clientWidth, big = /^(hi|ar|th|bn|ur|he|ja|ko|zh|hy|el|ru|uk|bg)/.test((document.documentElement.lang || (function(){ try{ return localStorage.getItem('smashtiles_lang_v1') || ''; }catch(e){ return ''; } })() || '')), LB = big ? 12 : 11, VB = big ? 14 : 13;
         var lh = q('level-hud'), lv = q('lives'), ck = q('clock'), sc = hd.querySelector('.sf-score');
-        [lh, lv, ck, sc].forEach(function(it){ if(!it || !it.offsetWidth) return; it.style.setProperty('transform','none','important'); it.style.setProperty('transform-origin','left center','important');
+        [lh, lv, ck, sc].forEach(function(it){ if(!it || !it.offsetWidth) return; it.style.setProperty('transform','none','important'); it.style.setProperty('transform-origin','left center','important'); it.style.setProperty('margin-left',(it === lh || it === sc) ? '8px' : '0px','important'); it.style.setProperty('margin-right','0px','important');
           var sp = it.querySelector('span'); if(sp) fs(sp, LB);
           Array.prototype.forEach.call(it.querySelectorAll('b,#lv,#score,.lx,.lh'), function(b){ fs(b, VB); });
           it.style.setProperty('justify-self','start','important'); it.style.setProperty('justify-content','flex-start','important'); it.style.setProperty('align-self','center','important'); it.style.setProperty('text-align','left','important');
           if(it === ck){ Array.prototype.forEach.call(it.children, function(ch, ci){ fs(ch, ci === 0 ? LB : VB); ch.style.setProperty('line-height','1.15','important'); }); } });
         try{ var Z = new Array(41).join('#hud'), css = ''; ['level-hud','lives','clock'].forEach(function(id){ css += 'html body.in-level ' + Z + ' #' + id + ' span{font-size:' + LB + 'px !important}html body.in-level ' + Z + ' #' + id + ' b,html body.in-level ' + Z + ' #' + id + ' #lv,html body.in-level ' + Z + ' #' + id + ' .lx,html body.in-level ' + Z + ' #' + id + ' .lh{font-size:' + VB + 'px !important}'; });
-          css += 'html body.in-level ' + Z + ' #clock > :first-child{font-size:' + LB + 'px !important;line-height:1.15 !important}html body.in-level ' + Z + ' #clock > :not(:first-child){font-size:' + VB + 'px !important;line-height:1.15 !important}html body.in-level ' + Z + ' .sf-score span{font-size:' + LB + 'px !important}html body.in-level ' + Z + ' .sf-score b,html body.in-level ' + Z + ' .sf-score #score{font-size:' + VB + 'px !important}';
+          css += 'html body.in-level ' + Z + ' #clock > :first-child{font-size:' + LB + 'px !important;line-height:1.15 !important}html body.in-level ' + Z + ' #clock > :not(:first-child){font-size:' + VB + 'px !important;line-height:1.15 !important}html body.in-level ' + Z + ' .sf-score span{font-size:' + LB + 'px !important}html body.in-level ' + Z + ' #lives span{color:rgb(255,154,0) !important;-webkit-text-fill-color:rgb(255,154,0) !important}html body.in-level ' + Z + ' .sf-score span{color:rgb(26,255,85) !important;-webkit-text-fill-color:rgb(26,255,85) !important}html body.in-level ' + Z + ' .sf-score b,html body.in-level ' + Z + ' .sf-score #score{font-size:' + VB + 'px !important}';
           var hs = document.getElementById('hud-fs-css'); if(!hs){ hs = document.createElement('style'); hs.id = 'hud-fs-css'; document.head.appendChild(hs); } if(hs.textContent !== css) hs.textContent = css; }catch(e){}
         function cont(e){ var r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect(); }
-        function shrink(e, limit){ if(!e || !e.offsetWidth) return; var r = cont(e), av = limit - r.left; if(r.width > av && av > 20) e.style.setProperty('transform','scale(' + Math.max(.4, av / r.width).toFixed(3) + ')','important'); }
-        var ckL = (ck && ck.offsetWidth) ? cont(ck).left : WW, scL = (sc && sc.offsetWidth) ? cont(sc).left : WW;
-        shrink(lh, ckL - 6); shrink(lv, scL - 6); shrink(sc, WW - 8); shrink(ck, WW - 8);
+        function shrink(e, limit){ if(!e || !e.offsetWidth) return; var r = cont(e), av = limit - r.left; if(r.width > av && av > 20){ var k = Math.max(.4, av / r.width); e.style.setProperty('transform','scale(' + k.toFixed(3) + ')','important'); e.style.setProperty('margin-right', (-(r.width * (1 - k))).toFixed(1) + 'px','important'); } }
+        var rw = Math.max((ck && ck.offsetWidth) ? cont(ck).width : 0, (lv && lv.offsetWidth) ? cont(lv).width : 0), lim = WW - 8 - 10 - rw;
+        shrink(lh, lim); shrink(sc, lim); shrink(ck, WW - 8); shrink(lv, WW - 8);
       }
       document.querySelectorAll('#shop .so-badge').forEach(function(bd){ var sp = bd.querySelector('span'); if(!sp || !bd.offsetWidth) return; sp.style.setProperty('white-space','nowrap','important'); sp.style.setProperty('overflow','visible','important'); sp.style.setProperty('width','max-content','important'); sp.style.setProperty('font-size','11px','important');
         var need = Math.ceil(sp.getBoundingClientRect().width) + 32; var tw = Math.max(40, need);
@@ -45168,7 +45168,7 @@ html body #cl-theme-label[data-th="5"]::before{ content:'\1F3DB\FE0F  '; }
         ['white-space:normal','overflow-wrap:anywhere','min-width:0','flex:1 1 0px','line-height:1.15'].forEach(function(d){ var k = d.split(':'); lb.style.setProperty(k[0], k[1], 'important'); });
         if(tg){ tg.style.setProperty('flex','none','important'); tg.style.setProperty('width','auto','important'); tg.style.setProperty('min-width','0','important'); [].forEach.call(tg.querySelectorAll('*'), function(x){ if(/\S/.test(x.textContent) && !x.children.length){ x.style.setProperty('font-size','11px','important'); x.style.setProperty('white-space','nowrap','important'); x.style.setProperty('padding-left','6px','important'); x.style.setProperty('padding-right','6px','important'); } }); } });
       var lab = document.querySelector('#shopFab .sf-lab');
-      if(lab && lab.offsetWidth > 0){ var lf = 9; fs(lab, lf); while(lf > 7 && lab.getBoundingClientRect().width > 40){ lf -= .25; fs(lab, lf); } }
+      if(lab && lab.offsetWidth > 0){ var lf = 9; fs(lab, lf); while(lf > 6 && lab.getBoundingClientRect().width > 36){ lf -= .25; fs(lab, lf); } }
     }catch(e){}
   }
   setInterval(run, 500); window.addEventListener('resize', run);
@@ -45225,12 +45225,26 @@ function fit(){try{
 setInterval(fit,400); window.addEventListener('resize',fit);
 })();</script>
 <script id="sale-left-fit">(function(){setInterval(function(){try{
- var e=document.querySelector('.sf-sale'); if(!e||!document.body.classList.contains('in-level')) return;
- var r=e.getBoundingClientRect(); if(!r.width) return;
- var v=parseFloat(document.documentElement.style.getPropertyValue('--sale-left'));
- if(isNaN(v)) v=-4;
- var nv=Math.max(-40,Math.min(6,v+(33-r.left)));
- if(Math.abs(nv-v)>0.6) document.documentElement.style.setProperty('--sale-left',nv.toFixed(1)+'px');
+ var e=document.querySelector('.sf-sale'), f=document.getElementById('shopFab'); if(!e||!f||!document.body.classList.contains('in-level')) return;
+ var r=e.getBoundingClientRect(), fr=f.getBoundingClientRect(); if(!r.width||!fr.width) return;
+ var root=document.documentElement.style, s=parseFloat(root.getPropertyValue('--sale-s'))||1;
+ var nat=r.width/s, avail=fr.left-3-4, ns=Math.max(.5,Math.min(1,avail/nat));
+ if(Math.abs(ns-s)>.01){ root.setProperty('--sale-s',ns.toFixed(3)); root.setProperty('--sale-tf','scaleX('+ns.toFixed(3)+')'); return; }
+ var l=parseFloat(root.getPropertyValue('--sale-left')); if(isNaN(l)) l=-40; var t=parseFloat(root.getPropertyValue('--sale-top')); if(isNaN(t)) t=0;
+ var dl=(fr.left-3-r.right), dt=(fr.top+3-r.top);
+ if(Math.abs(dl)>.6) root.setProperty('--sale-left',(l+dl).toFixed(1)+'px');
+ if(Math.abs(dt)>.6) root.setProperty('--sale-top',(t+dt).toFixed(1)+'px');
+}catch(x){}},300);})();</script>
+<script id="shopfab-steady">(function(){setInterval(function(){try{
+ var f=document.getElementById('shopFab'); if(!f) return;
+ var e=f.querySelector('.sf-sale'), l=f.querySelector('.sf-lab'); if(!e||!l) return;
+ function P(x,k,v){ x.style.setProperty(k,v,'important'); }
+ e.setAttribute('data-fit','1'); l.setAttribute('data-fit','1');
+ if(document.body.classList.contains('in-level')) return;
+ var fw=f.getBoundingClientRect().width||46;
+ if(l.offsetWidth>0){ var lf=10; P(l,'font-size',lf+'px'); P(l,'line-height','1.1'); while(lf>7 && l.getBoundingClientRect().width>fw-6){ lf-=.25; P(l,'font-size',lf+'px'); } }
+ if(e.offsetWidth>0){ var sf=10; P(e,'font-size',sf+'px'); P(e,'line-height','1.25'); P(e,'padding','2px 6px'); P(e,'height','auto'); P(e,'box-sizing','border-box'); P(e,'display','inline-block'); P(e,'overflow','visible');
+   while(sf>6.5 && e.getBoundingClientRect().width>fw+14){ sf-=.25; P(e,'font-size',sf+'px'); } }
 }catch(x){}},300);})();</script>
 </body>
 
